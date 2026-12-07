@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="sv"><head><meta charset="utf-8"><title>Inloggning – OpenDSA Reader</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--bg:#f8f3e8;--fg:#2e2a24;--muted:#6f675b;--card:#fffcf5;--border:#e3d9c6;--accent:#9a4d12}
+@media (prefers-color-scheme:dark){:root{--bg:#1c1b19;--fg:#e4ded3;--muted:#a39b8d;--card:#262522;--border:#3a3833;--accent:#f0a35e}}
+body{font:18px/1.6 Charter,"Sitka Text",Cambria,Georgia,serif;max-width:34em;margin:3rem auto;padding:0 1.2rem;background:var(--bg);color:var(--fg)}
+a{color:var(--accent)} h1{font-size:1.7em;margin:0 0 .3em} p{margin:.4em 0 .9em}
+.lead{color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1rem 1.25rem;margin:1.2rem 0}
+.card h2{font:700 .8rem system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin:0 0 .4rem}
+.btn{display:inline-block;padding:.6em 1.1em;border-radius:8px;border:0;background:var(--accent);color:#fff!important;text-decoration:none;font:600 15px system-ui,sans-serif;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--accent)!important;border:1px solid var(--border)}
+.drag{cursor:grab;box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 30%,transparent)}
+kbd{font:600 .8em system-ui,sans-serif;border:1px solid var(--border);border-bottom-width:2px;border-radius:4px;padding:.05em .4em;background:var(--card)}
+.ok{border-color:#7fbf73} .bad{border-color:#d9776b} small,.muted{color:var(--muted)}
+label{display:block;font:600 14px system-ui,sans-serif;margin:.7em 0 .2em}
+input,textarea{width:100%;box-sizing:border-box;font:14px ui-monospace,Consolas,monospace;padding:.5em;border:1px solid var(--border);border-radius:6px;background:var(--bg);color:var(--fg)}
+details summary{cursor:pointer;font:600 15px system-ui,sans-serif;color:var(--accent)}
+#status b{font-family:system-ui,sans-serif}
+</style></head><body>
+
+<h1>Inloggning</h1>
+<p class="lead">Servern sparar din OpenDSA-inloggning och loggar in alla sidor automatiskt, på alla enheter som använder läsläget.</p>
+
+<div class="card" id="status"><h2>Status</h2><p class="muted">Hämtar …</p></div>
+
+<div class="card">
+  <h2>Förnya inloggningen (2 klick)</h2>
+  <ol>
+    <li>Klicka <b>Logga in med LiU</b> nedan. Du loggar in hos LiU och hamnar på den vanliga OpenDSA-sidan.</li>
+    <li>Klicka bokmärket <b>⭐ Till läsläget</b> i favoritfältet. Då sparas inloggningen på servern och du skickas tillbaka hit.</li>
+  </ol>
+  <p><button class="btn" id="go">Logga in med LiU</button></p>
+</div>
+
+<div class="card">
+  <h2>Bokmärket · görs en gång per webbläsare</h2>
+  <p>Visa favoritfältet med <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>B</kbd>. Dra sedan den här knappen till fältet:</p>
+  <p><a class="btn drag" id="bm" href="#">⭐ Till läsläget</a></p>
+  <p><small>Går det inte att dra? <a href="#" id="copy">Kopiera koden</a>. Skapa sedan en ny favorit, döp den till "Till läsläget" och klistra in koden som URL.</small></p>
+</div>
+
+<div class="card" id="cookiecard">
+  <h2>Övningar sparas inte? Lägg till cookien (en gång per inloggning)</h2>
+  <p><small>Övningarna kräver även LiU-inloggningens cookie. Den är skyddad, så bokmärket kan inte läsa den.</small></p>
+  <ol style="font-size:.9em">
+    <li>Logga in på den vanliga OpenDSA-sidan (<b>Logga in med LiU</b> ovan) och öppna ett avsnitt med övningar.</li>
+    <li>Tryck <kbd>F12</kbd> och välj fliken <b>Network</b>. Ladda om sidan med <kbd>F5</kbd>.</li>
+    <li>Skriv <code>server</code> i filterrutan och klicka på första raden (t.ex. <code>check_login</code> eller <code>odsa_exercise_progresses</code>).</li>
+    <li>Under <b>Headers → Request Headers</b>: högerklicka på <b>Cookie</b>, välj <i>Copy value</i> och klistra in nedan.</li>
+  </ol>
+  <textarea id="qc" rows="3" placeholder="sessionid=...; csrftoken=..."></textarea>
+  <p style="margin-top:.6em"><button class="btn" id="qsave">Spara cookie</button></p>
+</div>
+
+<div class="card">
+  <h2>Senaste anrop till OpenDSA-servern</h2>
+  <div id="log"><small class="muted">Inga anrop än.</small></div>
+</div>
+
+<div class="card">
+  <details id="manual">
+    <summary>Klistra in manuellt (om bokmärket inte fungerar)</summary>
+    <p><small>Logga in på den vanliga OpenDSA-sidan. Tryck <kbd>F12</kbd> och gå till fliken <b>Application</b>. Under <b>Local storage</b> väljer du <code>https://www.ida.liu.se</code> och kopierar värdena för <code>username</code> och <code>session_key</code>. Om det inte räcker: kopiera även raden <b>Cookie</b> från ett anrop till <code>/opendsa/server/</code> i fliken <b>Network</b>.</small></p>
+    <label for="mu">username</label><input id="mu" autocomplete="off">
+    <label for="mk">session_key</label><input id="mk" autocomplete="off">
+    <label for="mc">Cookie (valfritt)</label><textarea id="mc" rows="2"></textarea>
+    <p style="margin-top:.8em"><button class="btn" id="save">Spara</button>
+    <button class="btn ghost" id="forget">Glöm inloggningen</button></p>
+  </details>
+</div>
+
+<script>
+/**
+ * Status / import page for the reader server's stored OpenDSA session.
+ * - "#<json>" from the bookmarklet (run on www.ida.liu.se) is POSTed to the server.
+ * - "Logga in med LiU" starts the SSO directly on www.ida.liu.se, because the
+ *   SAML state cookies must live on that origin.
+ */
+(function () {
+  var UPSTREAM = "https://www.ida.liu.se";
+  var BOOK = "TDDD86F26";
+  var API = "/__reader/api/session";
+  var q = new URLSearchParams(location.search);
+  var back = q.get("back");
+  if (!/^\/opendsa\//.test(back || "")) back = "/opendsa/Books/" + BOOK + "/html/index.html";
+  var $ = function (id) { return document.getElementById(id); };
+
+  /** Format a unix timestamp in Swedish local time. */
+  function when(t) { return t ? new Date(t * 1000).toLocaleString("sv-SE") : "–"; }
+
+  /** Render the server's session status. */
+  function render(s) {
+    var el = $("status");
+    el.classList.remove("ok", "bad");
+    var html = "<h2>Status</h2>";
+    if (!s.has_key) {
+      html += "<p><b>Inte inloggad.</b> Följ stegen nedan.</p>";
+      el.classList.add("bad");
+    } else {
+      var v = s.valid === true ? "✅ giltig" : s.valid === false ? "❌ har gått ut / avvisas" : "❔ okontrollerad";
+      html += "<p><b>" + (s.username || "?") + "</b> · " + v + "</p>"
+        + "<p><small>Sparad " + when(s.imported_at) + " · kontrollerad " + when(s.checked_at)
+        + (s.has_cookie ? " · med cookie" : "") + "<br>Svar från servern: " + (s.check_detail || "–") + "</small></p>";
+      el.classList.add(s.valid === false ? "bad" : "ok");
+    }
+    html += '<p><a class="btn ghost" href="' + back + '">Till boken</a> <button class="btn ghost" id="recheck">Kontrollera nu</button></p>';
+    el.innerHTML = html;
+    $("recheck").onclick = function () { status(true); };
+  }
+
+  /** Fetch status (optionally forcing a check against the score server). */
+  function status(check) {
+    return fetch(API + (check ? "?check=1" : ""), { cache: "no-store" })
+      .then(function (r) { return r.json(); }).then(render)
+      .catch(function (e) { $("status").innerHTML = "<h2>Status</h2><p>Fel: " + e + "</p>"; });
+  }
+
+  /** Store a session on the server. */
+  function store(obj) {
+    return fetch(API, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Reader": "1" },
+      body: JSON.stringify(obj)
+    }).then(function (r) { return r.json(); }).then(function (s) { render(s); return s; });
+  }
+
+  // Bookmarklet: runs on www.ida.liu.se and sends the session here.
+  var bm = "javascript:(function(){var s=localStorage;if(!s.session_key){alert('Ingen OpenDSA-inloggning hittades på den här sidan.\\n\\nlocalStorage: '+Object.keys(s).join(', ')+'\\ncookies: '+document.cookie.split(';').map(function(c){return c.split('=')[0].trim()}).join(', ')+'\\n\\nSkicka den här texten till Claude om du var inloggad.');return;}"
+    + "location.href='" + location.origin + "/__reader/login.html?back='+encodeURIComponent(location.pathname)+'#'+encodeURIComponent(JSON.stringify({u:s.username,k:s.session_key,c:document.cookie}));})();";
+  $("bm").setAttribute("href", bm);
+  $("bm").onclick = function (e) { e.preventDefault(); alert("Dra knappen till favoritfältet i stället för att klicka."); };
+  $("copy").onclick = function (e) {
+    e.preventDefault();
+    navigator.clipboard.writeText(bm).then(function () { alert("Koden är kopierad."); });
+  };
+
+  $("go").onclick = function () {
+    fetch("/opendsa/server/score/login_redirect/", {
+      method: "POST",
+      headers: { "Content-Type": "application/json; charset=utf-8" },
+      body: JSON.stringify({ book: BOOK, score_url: "/opendsa/server/score/", current_url: UPSTREAM + back })
+    }).then(function (r) { return r.json(); }).then(function (d) {
+      location.href = d.alt_url ? UPSTREAM + d.alt_url.replace(/^https?:\/\/[^/]+/, "") : UPSTREAM + back;
+    }).catch(function (e) { alert("Kunde inte nå OpenDSA-servern: " + e); });
+  };
+
+  $("save").onclick = function () {
+    store({ username: $("mu").value, key: $("mk").value, cookie: $("mc").value })
+      .then(function (s) { if (s.error) alert(s.error); });
+  };
+  $("forget").onclick = function () {
+    fetch(API, { method: "DELETE" }).then(function (r) { return r.json(); }).then(render);
+  };
+
+  /** Save only the cookie, keeping the stored key. */
+  $("qsave").onclick = function () {
+    var c = $("qc").value.trim();
+    if (!c) return alert("Klistra in cookie-värdet först.");
+    fetch(API).then(function (r) { return r.json(); }).then(function (s) {
+      if (!s.has_key) return alert("Spara inloggningen med bokmärket först.");
+      return fetch(API, { method: "POST", headers: { "Content-Type": "application/json", "X-Reader": "1" },
+        body: JSON.stringify({ cookie: c, keep_key: true }) }).then(function (r) { return r.json(); }).then(function (s) {
+          render(s); $("qc").value = ""; alert(s.error ? s.error : "Cookien är sparad. Testa en övning igen.");
+        });
+    });
+  };
+
+  /** Show recent score-server calls; failures in red. */
+  function loadLog() {
+    fetch("/__reader/api/log", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (rows) {
+      if (!rows.length) return;
+      $("log").innerHTML = rows.slice(0, 15).map(function (r) {
+        var bad = r.status >= 400;
+        var esc = function (x) { return String(x).replace(/[&<>]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]; }); };
+        return '<div style="font:12px/1.4 ui-monospace,Consolas,monospace;margin:.5em 0;color:' + (bad ? "#c0392b" : "inherit") + '">'
+          + new Date(r.t * 1000).toLocaleTimeString("sv-SE") + " " + r.method + " " + r.status + " " + esc(r.path)
+          + "<br><span class='muted'>cookies: " + esc(r.cookies_sent.join(", ") || "–") + (r.set_cookie.length ? " · set: " + esc(r.set_cookie.join(", ")) : "")
+          + (bad ? "<br>svar: " + esc(r.response.slice(0, 200)) : "") + "</span></div>";
+      }).join("");
+    });
+  }
+  loadLog();
+
+  if (location.hash.length > 1) {
+    var d = null;
+    try { d = JSON.parse(decodeURIComponent(location.hash.slice(1))); } catch (e) {}
+    history.replaceState(null, "", location.pathname + location.search); // drop the key from the URL
+    if (d && d.k) {
+      store({ username: d.u, key: d.k, cookie: d.c || "" }).then(function (s) {
+        if (s.valid !== false) setTimeout(function () { location.replace(back); }, 1200);
+      });
+      return;
+    }
+  }
+  status(false);
+})();
+</script>
+</body></html>

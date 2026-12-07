@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "opendsa-reader",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["reader_proxy.py"],
+      "port": 8086
+    }
+  ]
+}

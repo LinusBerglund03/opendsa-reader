@@ -1,0 +1,21 @@
+# --- Secrets and login: never commit ---
+data/
+session.json
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# --- Python ---
+__pycache__/
+*.pyc
+.venv/
+
+# --- Tooling / OS ---
+.claude/settings.local.json
+CLAUDE.local.md
+.DS_Store
+Thumbs.db
+desktop.ini
+*.zip

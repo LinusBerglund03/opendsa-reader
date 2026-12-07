@@ -1,0 +1,15 @@
+services:
+  opendsa-reader:
+    build: .
+    container_name: opendsa-reader
+    restart: unless-stopped
+    ports:
+      - "8086:8086"
+    volumes:
+      - ./data:/data          # session.json (your OpenDSA login) lives here
+    environment:
+      TZ: Europe/Stockholm
+      # The proxy holds your OpenDSA login: keep it on LAN/WireGuard, or set a password.
+      READER_USER: ${READER_USER:-}
+      READER_PASSWORD: ${READER_PASSWORD:-}
+      CHECK_MINUTES: "30"
