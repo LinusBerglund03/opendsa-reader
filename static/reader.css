@@ -99,6 +99,12 @@ html.rd-on .rd-main .toctree-wrapper a {
   display: block; padding: .3em 0; font-family: var(--rd-ui) !important; font-size: .9em;
   font-weight: 400 !important; line-height: 1.35; text-decoration: none !important;
 }
+/* Progress: OpenDSA marks a finished module by setting an inline
+   list-style-image (a green gif) on its row, which the rule above hides.
+   Show our own checkmark for those rows instead. */
+html.rd-on .rd-main .toctree-wrapper li[style*="check_mark"] > a::after {
+  content: "\2713"; margin-left: .45em; color: #30d158; font-weight: 600;
+}
 html.rd-on li { margin: .3em 0 !important; }
 html.rd-on hr { border: 0 !important; border-top: 1px solid var(--rd-border) !important; margin: 2.5em 0 !important; }
 html.rd-on blockquote { border-left: 3px solid var(--rd-border) !important; margin: 1.2em 0 !important; padding: .1em 0 .1em 1em !important; color: var(--rd-muted) !important; }

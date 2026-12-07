@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Fixed: finished modules got no checkmark in the table of contents. The calmer list style hid OpenDSA's green checkmark, so the reader now shows its own ✓ after finished modules.
 - Text is left-aligned instead of justified, so narrow columns have no gaps between words.
 - Cleaner page header: the logo and chapter title on one row, without OpenDSA's own Login/Register links (the toolbar's account button replaces them) or the Show Source/About links. Section titles are no longer in capitals.
 - On iPhone, slideshows and quizzes use the full screen width, so more of them is visible.
