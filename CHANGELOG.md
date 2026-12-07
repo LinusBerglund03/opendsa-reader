@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- The ✓ for finished modules sits on the left of the title. Every row keeps the same left margin, so titles with and without a checkmark line up in one column.
 - Fixed: finished modules got no checkmark in the table of contents. The calmer list style hid OpenDSA's green checkmark, so the reader now shows its own ✓ after finished modules.
 - Highlights in slideshows and exercises use Apple's system colours instead of OpenDSA's raw yellow, light blue, pink, red and green. Each keeps its meaning (yellow = highlighted, blue = selected or being processed, red = special, green = done). The current line of pseudocode gets a blue wash with a bar on the left, like in Xcode.
 - Fixed: in dark mode, highlighted code inside a slideshow got light text on a light background.

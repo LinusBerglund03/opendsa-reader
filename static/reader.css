@@ -96,14 +96,16 @@ html.rd-on .rd-main .toctree-wrapper ul { padding-left: 0 !important; list-style
 html.rd-on .rd-main .toctree-wrapper ul ul { padding-left: 1em !important; }
 html.rd-on .rd-main .toctree-wrapper li { padding-left: 0 !important; margin: 0 !important; list-style: none !important; }
 html.rd-on .rd-main .toctree-wrapper a {
-  display: block; padding: .3em 0; font-family: var(--rd-ui) !important; font-size: .9em;
+  display: block; padding: .3em 0 .3em 1.5em; font-family: var(--rd-ui) !important; font-size: .9em;
   font-weight: 400 !important; line-height: 1.35; text-decoration: none !important;
+  position: relative;   /* every row keeps the same left gutter, checked or not */
 }
 /* Progress: OpenDSA marks a finished module by setting an inline
-   list-style-image (a green gif) on its row, which the rule above hides.
-   Show our own checkmark for those rows instead. */
-html.rd-on .rd-main .toctree-wrapper li[style*="check_mark"] > a::after {
-  content: "\2713"; margin-left: .45em; color: #30d158; font-weight: 600;
+   list-style-image (a green gif) on its row, which the rules above hide.
+   Show our own checkmark in the left gutter instead, so titles stay in one column. */
+html.rd-on .rd-main .toctree-wrapper li[style*="check_mark"] > a::before {
+  content: "\2713"; position: absolute; left: 0; width: 1.5em;
+  color: #30d158; font-weight: 600;
 }
 html.rd-on li { margin: .3em 0 !important; }
 html.rd-on hr { border: 0 !important; border-top: 1px solid var(--rd-border) !important; margin: 2.5em 0 !important; }
