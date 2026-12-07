@@ -20,6 +20,27 @@ html.rd-frame :is(#outer-wrapper, #page-container, #page-container-inner, #conta
 html.rd-frame :is(input[type="text"], textarea, select) { max-width: 100%; box-sizing: border-box; }
 html.rd-frame img { max-width: 100%; height: auto; }
 
+/* Highlights: the same Apple system colours as slideshows (see reader.css,
+   "Highlights in slideshows and exercises"). Keep the two lists in step. */
+html.rd-frame :is(.jsavhighlight, .jsavhighlight .jsavvalue, mark,
+  .jsav-pair-values.jsav-pair-values-highlight) {
+  background-color: #ffe27a !important; color: #1d1d1f !important;
+}
+html.rd-frame .jsavnode.sorted { background-color: #fff4c7 !important; color: #1d1d1f !important; }
+html.rd-frame :is(.processing, .selected, .selected .jsavvalue, .jsav-pair-key.jsav-pair-key-highlight) {
+  background-color: #d6e8ff !important; color: #1d1d1f !important;
+}
+html.rd-frame .jsavtreenode.jsavredblacknode.selected { box-shadow: 0 0 0 4px rgba(0, 122, 255, .35) !important; }
+html.rd-frame :is(.special, .redbg) { background-color: #ffd5d3 !important; color: #1d1d1f !important; }
+html.rd-frame :is(.redback, .jsavtreenode.rednode) { background-color: #ff3b30 !important; color: #fff !important; }
+html.rd-frame :is(.greenbg, .greenbg .jsavvalue, .jsav-pair.jsav-pair-highlight) {
+  background-color: #cdf3d8 !important; color: #1d1d1f !important;
+}
+html.rd-frame .jsavcodeline.jsavhighlight {
+  background-color: rgba(0, 122, 255, .12) !important; color: #1d1d1f !important;
+  box-shadow: inset 3px 0 0 #007aff; border-radius: 3px;
+}
+
 /* Narrow columns (iPhone, iPad portrait): the answer box goes under the task. */
 @media (max-width: 760px) {
   html.rd-frame :is(#answer_area_wrap, #answer_area, #answercontent, .hint-box) {
