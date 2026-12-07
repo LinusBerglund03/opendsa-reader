@@ -20,11 +20,11 @@ Välj **A** om du inte har en egen server, eller **B** om du har en server med D
 ### A. På din egen dator (Windows eller Mac)
 1. **Installera Python 3.9 eller senare** om du inte redan har det.
    - Windows: installera från https://www.python.org/downloads/ och bocka i **Add Python to PATH**, eller kör `winget install Python.Python.3.12` i PowerShell.
-   - Mac: kör `python3 --version` i Terminal. Saknas Python installerar du det från python.org.
+   - Mac: öppna **Terminal** (Spotlight: `⌘ Mellanslag`, skriv Terminal) och kör `python3 --version`. Om macOS frågar om att installera kommandoradsverktygen, välj **Installera**, då följer Python 3.9 med. Annars installerar du Python från https://www.python.org/downloads/.
 2. **Starta appen.**
    - Windows: packa upp zip-filen och dubbelklicka på `start.bat`. Ett svart fönster öppnas, och webbläsaren öppnar http://localhost:8086.
-   - Mac: öppna Terminal i mappen och kör `python3 reader_proxy.py`. Öppna sedan http://localhost:8086.
-   - Fönstret ska stå öppet så länge du läser. Stänger du det stängs appen.
+   - Mac: dubbelklicka zip-filen i Finder så packas den upp. Skriv `cd ` (med mellanslag) i Terminal, dra mappen `opendsa-reader` till fönstret och tryck Retur. Kör sedan `python3 reader_proxy.py` och öppna http://localhost:8086 i Safari eller Chrome.
+   - Fönstret ska stå öppet så länge du läser. Stänger du det (eller trycker `Ctrl+C` i det) stängs appen.
 3. **Logga in** med stegen under [Logga in](#logga-in).
 
 Appen nås bara från den datorn. Vill du läsa på mobilen när du är hemma kan du starta den så att hela hemnätverket når den. Gör det bara på ett nätverk du litar på, eftersom alla där kan använda din inloggning:
@@ -52,11 +52,11 @@ sudo docker compose up -d
 ```
 
 ### Uppdatera
-Du får en ny zip-fil av vännen. Ersätt filerna men behåll mappen `data/`, som har din inloggning. Starta sedan om: stäng och starta `start.bat` (A), eller kör `sudo docker compose up -d --build` (B).
+Du får en ny zip-fil av vännen. Ersätt filerna men behåll mappen `data/`, som har din inloggning. Starta sedan om: stäng fönstret och starta appen igen som i steg 2 (A), eller kör `sudo docker compose up -d --build` (B).
 
 ## Logga in
 Inloggningssidan finns på `/__reader/login.html` (knappen längst till höger i verktygsfältet tar dig dit). Följ de tre stegen där:
-1. **Lägg till bokmärket "Till läsläget"** (en gång per webbläsare). På datorn: visa favoritfältet med `Ctrl+Shift+B` och dra knappen dit. På iPhone/iPad: tryck **Kopiera koden**, spara ett bokmärke för valfri sida och byt bokmärkets adress mot koden.
+1. **Lägg till bokmärket "Till läsläget"** (en gång per webbläsare). På datorn: visa favoritfältet (`Ctrl+Shift+B` på Windows, `⌘⇧B` på Mac i Safari och Chrome) och dra knappen dit. På iPhone/iPad: tryck **Kopiera koden**, spara ett bokmärke för valfri sida och byt bokmärkets adress mot koden.
 2. **Logga in med LiU.** Du hamnar på den vanliga OpenDSA-sidan.
 3. **Klicka bokmärket.** Inloggningen sparas i appen och du skickas tillbaka. Alla enheter som använder samma kopia av appen är nu inloggade.
 
@@ -68,6 +68,8 @@ Appen blockerar OpenDSA:s utloggning, så att sessionen inte avslutas av misstag
 - **"Ingen OpenDSA-inloggning hittades" när du klickar bokmärket:** du var inte inloggad på OpenDSA-sidan. Gör steg 2 igen och klicka bokmärket på OpenDSA-sidan, inte på läsläget.
 - **Övningar sparas inte:** öppna inloggningssidan → **Felsökning → Övningar sparas inte** och följ stegen där. Under **Senaste anrop till OpenDSA-servern** syns de senaste anropen, och misslyckade anrop står i rött.
 - **Python hittas inte (Windows):** installera om Python och bocka i **Add Python to PATH**, eller starta med `py reader_proxy.py`.
+- **Python hittas inte (Mac):** skriv `python3`, inte `python`. Säger Terminal `command not found`, kör `xcode-select --install` eller installera Python från python.org.
+- **"Address already in use":** appen körs redan i ett annat fönster, eller något annat använder port 8086. Stäng det andra fönstret, eller starta med en annan port: `PORT=8087 python3 reader_proxy.py` (Mac) eller `$env:PORT="8087"; python reader_proxy.py` (Windows).
 
 ## Verktygsfält
 - **A A**: mindre eller större text (bildspel och övningar följer med).
