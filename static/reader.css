@@ -74,6 +74,7 @@ html.rd-on :is(p, li, dd, td, th, blockquote) {
   font-family: var(--rd-font) !important;
   font-size: inherit; color: inherit; line-height: inherit;
 }
+html.rd-on :is(p, li, dd, blockquote) { text-align: left !important; }  /* justify leaves rivers in a narrow column */
 html.rd-on p { margin: 0 0 1.1em !important; hyphens: auto; -webkit-hyphens: auto; overflow-wrap: break-word; }
 html.rd-on :is(h1, h2, h3, h4, h5, h6) {
   font-family: var(--rd-ui) !important; color: var(--rd-fg) !important;
@@ -83,8 +84,8 @@ html.rd-on :is(h1, h2, h3, h4, h5, h6) {
 }
 html.rd-on h1 { font-size: 1.95em !important; margin: 1.3em 0 .45em !important; }
 html.rd-on h2 { font-size: 1.4em !important; margin: 1.7em 0 .45em !important; }
-html.rd-on h3 { font-size: 1.15em !important; margin: 1.5em 0 .35em !important; }
-html.rd-on h4 { font-size: 1em !important; margin: 1.3em 0 .3em !important; }
+html.rd-on h3 { font-size: 1.15em !important; margin: 1.5em 0 .35em !important; letter-spacing: -0.012em; }
+html.rd-on h4 { font-size: 1em !important; margin: 1.3em 0 .3em !important; letter-spacing: 0; }
 html.rd-on .headerlink { display: none !important; }
 html.rd-on a { color: var(--rd-accent) !important; text-decoration: none !important; }
 html.rd-on .rd-main p a, html.rd-on .rd-main li a { text-decoration: underline !important;
@@ -110,10 +111,17 @@ html.rd-on .header :is(h1, h2) {
 }
 html.rd-on .header h1 { font-size: .95rem !important; font-weight: 600 !important; }
 html.rd-on .header h1 a { color: var(--rd-fg) !important; }
-html.rd-on .header h2 { font-size: .72rem !important; font-weight: 600 !important; color: var(--rd-muted) !important;
-  text-transform: uppercase !important; letter-spacing: .06em; }
+html.rd-on .header h2 { font-size: .8rem !important; font-weight: 500 !important; color: var(--rd-muted) !important; }
 html.rd-on .header img { height: 22px !important; width: auto !important; vertical-align: middle; }
 html.rd-on .header * { position: static !important; float: none !important; }
+html.rd-on .header { display: flex !important; align-items: center; gap: .7rem; padding: 0 0 .6rem !important; }
+html.rd-on .header :is(.title-wrapper, .title-inbetween, .title-content) {
+  display: block !important; height: auto !important; min-height: 0 !important; padding: 0 !important; margin: 0 !important; width: auto !important;
+}
+/* The toolbar's account button replaces OpenDSA's own login/register links. */
+html.rd-on .header :is(#login-link, #registration-link, #username-link) { display: none !important; }
+html.rd-on .topnav a:is([href*="/source/"], .abt) { display: none !important; }
+html.rd-on :is(.topnav, .bottomnav) a { font-family: var(--rd-ui) !important; font-weight: 500 !important; }
 html.rd-on :is(.topnav, .bottomnav, .related) {
   display: flex !important; flex-wrap: wrap; gap: .35rem 1rem; justify-content: space-between;
   border-bottom: 1px solid var(--rd-border) !important; padding: .6rem 0 !important; margin: .6rem 0 0 !important;
@@ -190,8 +198,8 @@ html.rd-on :is(.topic, .admonition, .note, .warning, .sidebar, .example) {
   box-shadow: none !important; float: none !important; width: auto !important; max-width: 100% !important;
 }
 html.rd-on :is(.topic-title, .admonition-title, .sidebar-title) {
-  font-family: var(--rd-ui) !important; font-size: .72rem !important; font-weight: 700 !important;
-  text-transform: uppercase; letter-spacing: .07em; color: var(--rd-accent) !important;
+  font-family: var(--rd-ui) !important; font-size: .82em !important; font-weight: 600 !important;
+  color: var(--rd-accent) !important;
   margin: 0 0 .45rem !important; background: none !important; border: 0 !important; padding: 0 !important;
 }
 
@@ -256,7 +264,7 @@ html:not(.rd-on) .rd-pill { --rd-fg: #1d1d1f; --rd-accent: #0066cc; --rd-ui: sys
   -webkit-user-select: none; user-select: none;
 }
 .rd-pill .rd-btn:hover { background: color-mix(in srgb, var(--rd-fg, #000) 9%, transparent); }
-.rd-pill .rd-btn:active { background: color-mix(in srgb, var(--rd-fg, #000) 16%, transparent); }
+.rd-pill .rd-btn:active { background: color-mix(in srgb, var(--rd-fg, #000) 16%, transparent); transform: scale(.94); transition: transform 80ms ease-out, background 80ms; }
 .rd-pill .rd-btn[aria-pressed="true"] { color: var(--rd-accent, #06c); }
 .rd-pill .rd-btn:focus-visible { outline: 2px solid var(--rd-accent, #06c); outline-offset: -2px; }
 .rd-pill svg { width: 21px; height: 21px; }
@@ -287,6 +295,8 @@ html:not(.rd-on) .rd-pill { --rd-fg: #1d1d1f; --rd-accent: #0066cc; --rd-ui: sys
     padding-right: max(1.1rem, env(safe-area-inset-right)) !important;
   }
   html.rd-on h1 { font-size: 1.7em !important; }
+  html.rd-on .rd-fit-wrap { max-width: none; margin-left: -1.1rem; margin-right: -1.1rem; border-radius: 0; }
+  html.rd-on .rd-fit-wrap :is(.rd-fit, .rd-sizer) { border-radius: 0 !important; }
   #rd-toolbar .rd-hide-phone { display: none; }
   #rd-toolbar .rd-btn { min-width: 46px; }
   #rd-timer .rd-btn { padding: 0 8px; }
@@ -294,6 +304,17 @@ html:not(.rd-on) .rd-pill { --rd-fg: #1d1d1f; --rd-accent: #0066cc; --rd-ui: sys
 }
 @media (hover: none) {
   html.rd-on .rd-main p a, html.rd-on .rd-main li a { text-decoration-color: currentColor !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #rd-timer .rd-run { animation: none; }
+  #rd-progress, .rd-pill .rd-btn { transition: none; }
+  .rd-pill .rd-btn:active { transform: none; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .rd-pill { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--rd-surface, #fff); }
+}
+@media (prefers-contrast: more) {
+  html.rd-on { --rd-muted: var(--rd-fg); --rd-border: color-mix(in srgb, var(--rd-fg) 45%, transparent); }
 }
 @media print {
   .rd-pill, #rd-progress { display: none !important; }

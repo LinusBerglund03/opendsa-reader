@@ -1,23 +1,32 @@
 <!DOCTYPE html>
 <html lang="sv"><head><meta charset="utf-8"><title>Inloggning – OpenDSA Reader</title>
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>
+// Same theme as the reader (saved by reader.js); dark by default.
+try { document.documentElement.dataset.theme = (JSON.parse(localStorage.getItem("odsa-reader")) || {}).theme || "dark"; } catch (e) {}
+</script>
 <style>
-:root{--bg:#f8f3e8;--fg:#2e2a24;--muted:#6f675b;--card:#fffcf5;--border:#e3d9c6;--accent:#9a4d12}
-@media (prefers-color-scheme:dark){:root{--bg:#1c1b19;--fg:#e4ded3;--muted:#a39b8d;--card:#262522;--border:#3a3833;--accent:#f0a35e}}
-body{font:18px/1.6 Charter,"Sitka Text",Cambria,Georgia,serif;max-width:34em;margin:3rem auto;padding:0 1.2rem;background:var(--bg);color:var(--fg)}
-a{color:var(--accent)} h1{font-size:1.7em;margin:0 0 .3em} p{margin:.4em 0 .9em}
+:root{--bg:#1c1c1e;--fg:#f2f2f7;--muted:#98989f;--card:#2c2c2e;--border:rgba(255,255,255,.1);--accent:#ff9f0a;--ok:#30d158;--bad:#ff453a;color-scheme:dark}
+:root[data-theme=sepia]{--bg:#f6f1e7;--fg:#2b2620;--muted:#7a7064;--card:#fffaf0;--border:rgba(60,40,10,.12);--accent:#a0520d;--ok:#248a3d;--bad:#c4302b;color-scheme:light}
+:root[data-theme=light]{--bg:#fff;--fg:#1d1d1f;--muted:#6e6e73;--card:#f5f5f7;--border:rgba(0,0,0,.1);--accent:#0066cc;--ok:#248a3d;--bad:#d70015;color-scheme:light}
+body{font:17px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;max-width:34em;margin:0 auto;padding:calc(env(safe-area-inset-top) + 3rem) max(1.2rem,env(safe-area-inset-right)) 4rem max(1.2rem,env(safe-area-inset-left));background:var(--bg);color:var(--fg);-webkit-font-smoothing:antialiased}
+a{color:var(--accent)} h1{font-size:2em;line-height:1.1;letter-spacing:-.022em;margin:0 0 .3em} p{margin:.4em 0 .9em}
+::selection{background:color-mix(in srgb,var(--accent) 30%,transparent)}
+.btn:active{transform:scale(.97)} .btn:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .lead{color:var(--muted)}
-.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1rem 1.25rem;margin:1.2rem 0}
-.card h2{font:700 .8rem system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin:0 0 .4rem}
-.btn{display:inline-block;padding:.6em 1.1em;border-radius:8px;border:0;background:var(--accent);color:#fff!important;text-decoration:none;font:600 15px system-ui,sans-serif;cursor:pointer}
+.card{background:var(--card);border:1px solid transparent;border-radius:16px;padding:1rem 1.25rem;margin:1rem 0}
+.card h2{font-size:1.05rem;font-weight:600;letter-spacing:-.01em;margin:0 0 .4rem}
+.btn{display:inline-block;min-height:44px;box-sizing:border-box;padding:.65em 1.15em;border-radius:12px;border:0;background:var(--accent);color:#fff!important;text-decoration:none;font-family:inherit;font-weight:600;font-size:15px;line-height:1.2;cursor:pointer;transition:transform 80ms ease-out}
+:root:not([data-theme=light]):not([data-theme=sepia]) .btn:not(.ghost){color:#1c1c1e!important}
 .btn.ghost{background:transparent;color:var(--accent)!important;border:1px solid var(--border)}
 .drag{cursor:grab;box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 30%,transparent)}
-kbd{font:600 .8em system-ui,sans-serif;border:1px solid var(--border);border-bottom-width:2px;border-radius:4px;padding:.05em .4em;background:var(--card)}
-.ok{border-color:#7fbf73} .bad{border-color:#d9776b} small,.muted{color:var(--muted)}
-label{display:block;font:600 14px system-ui,sans-serif;margin:.7em 0 .2em}
+kbd{font-family:inherit;font-weight:600;font-size:.8em;border:1px solid var(--border);border-bottom-width:2px;border-radius:4px;padding:.05em .4em;background:var(--card)}
+.ok{border-color:var(--ok)} .bad{border-color:var(--bad)} .dot{display:inline-block;width:.55em;height:.55em;border-radius:50%;margin-right:.35em;vertical-align:.05em} small,.muted{color:var(--muted)}
+label{display:block;font-weight:600;font-size:14px;margin:.7em 0 .2em}
 input,textarea{width:100%;box-sizing:border-box;font:14px ui-monospace,Consolas,monospace;padding:.5em;border:1px solid var(--border);border-radius:6px;background:var(--bg);color:var(--fg)}
-details summary{cursor:pointer;font:600 15px system-ui,sans-serif;color:var(--accent)}
-#status b{font-family:system-ui,sans-serif}
+details summary{cursor:pointer;font-weight:600;color:var(--accent)}
+#log{overflow-wrap:anywhere}
+@media (prefers-reduced-motion:reduce){.btn{transition:none}.btn:active{transform:none}}
 </style></head><body>
 
 <h1>Inloggning</h1>
@@ -29,7 +38,7 @@ details summary{cursor:pointer;font:600 15px system-ui,sans-serif;color:var(--ac
   <h2>Förnya inloggningen (2 klick)</h2>
   <ol>
     <li>Klicka <b>Logga in med LiU</b> nedan. Du loggar in hos LiU och hamnar på den vanliga OpenDSA-sidan.</li>
-    <li>Klicka bokmärket <b>⭐ Till läsläget</b> i favoritfältet. Då sparas inloggningen på servern och du skickas tillbaka hit.</li>
+    <li>Klicka bokmärket <b>Till läsläget</b> i favoritfältet. Då sparas inloggningen på servern och du skickas tillbaka hit.</li>
   </ol>
   <p><button class="btn" id="go">Logga in med LiU</button></p>
 </div>
@@ -37,7 +46,7 @@ details summary{cursor:pointer;font:600 15px system-ui,sans-serif;color:var(--ac
 <div class="card">
   <h2>Bokmärket · görs en gång per webbläsare</h2>
   <p>Visa favoritfältet med <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>B</kbd>. Dra sedan den här knappen till fältet:</p>
-  <p><a class="btn drag" id="bm" href="#">⭐ Till läsläget</a></p>
+  <p><a class="btn drag" id="bm" href="#">Till läsläget</a></p>
   <p><small>Går det inte att dra? <a href="#" id="copy">Kopiera koden</a>. Skapa sedan en ny favorit, döp den till "Till läsläget" och klistra in koden som URL.</small></p>
 </div>
 
@@ -86,6 +95,8 @@ details summary{cursor:pointer;font:600 15px system-ui,sans-serif;color:var(--ac
   var back = q.get("back");
   if (!/^\/opendsa\//.test(back || "")) back = "/opendsa/Books/" + BOOK + "/html/index.html";
   var $ = function (id) { return document.getElementById(id); };
+  /** Escape text for innerHTML. */
+  function esc(x) { return String(x).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
 
   /** Format a unix timestamp in Swedish local time. */
   function when(t) { return t ? new Date(t * 1000).toLocaleString("sv-SE") : "–"; }
@@ -99,10 +110,10 @@ details summary{cursor:pointer;font:600 15px system-ui,sans-serif;color:var(--ac
       html += "<p><b>Inte inloggad.</b> Följ stegen nedan.</p>";
       el.classList.add("bad");
     } else {
-      var v = s.valid === true ? "✅ giltig" : s.valid === false ? "❌ har gått ut / avvisas" : "❔ okontrollerad";
-      html += "<p><b>" + (s.username || "?") + "</b> · " + v + "</p>"
+      var v = s.valid === true ? ["ok", "giltig"] : s.valid === false ? ["bad", "har gått ut / avvisas"] : ["muted", "okontrollerad"];
+      html += "<p><b>" + esc(s.username || "?") + "</b> · <span class=\"dot\" style=\"background:var(--" + v[0] + ")\"></span>" + v[1] + "</p>"
         + "<p><small>Sparad " + when(s.imported_at) + " · kontrollerad " + when(s.checked_at)
-        + (s.has_cookie ? " · med cookie" : "") + "<br>Svar från servern: " + (s.check_detail || "–") + "</small></p>";
+        + (s.has_cookie ? " · med cookie" : "") + "<br>Svar från servern: " + esc(s.check_detail || "–") + "</small></p>";
       el.classList.add(s.valid === false ? "bad" : "ok");
     }
     html += '<p><a class="btn ghost" href="' + back + '">Till boken</a> <button class="btn ghost" id="recheck">Kontrollera nu</button></p>';
@@ -173,8 +184,7 @@ details summary{cursor:pointer;font:600 15px system-ui,sans-serif;color:var(--ac
       if (!rows.length) return;
       $("log").innerHTML = rows.slice(0, 15).map(function (r) {
         var bad = r.status >= 400;
-        var esc = function (x) { return String(x).replace(/[&<>]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]; }); };
-        return '<div style="font:12px/1.4 ui-monospace,Consolas,monospace;margin:.5em 0;color:' + (bad ? "#c0392b" : "inherit") + '">'
+        return '<div style="font:12px/1.4 ui-monospace,Consolas,monospace;margin:.5em 0;color:' + (bad ? "var(--bad)" : "inherit") + '">'
           + new Date(r.t * 1000).toLocaleTimeString("sv-SE") + " " + r.method + " " + r.status + " " + esc(r.path)
           + "<br><span class='muted'>cookies: " + esc(r.cookies_sent.join(", ") || "–") + (r.set_cookie.length ? " · set: " + esc(r.set_cookie.join(", ")) : "")
           + (bad ? "<br>svar: " + esc(r.response.slice(0, 200)) : "") + "</span></div>";

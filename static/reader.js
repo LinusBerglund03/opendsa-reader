@@ -160,7 +160,7 @@
     for (var i = 0; i < els.length; i++) {
       var el = els[i];
       if (el.classList.contains("rd-hl")) continue;
-      if (el.closest(".rd-fit, #rd-toolbar") || /^(IMG|SVG|CANVAS|IFRAME|INPUT|BUTTON)$/i.test(el.tagName)) continue;
+      if (el.closest(".rd-fit, .rd-pill, " + FIT_SEL) || /^(IMG|SVG|CANVAS|IFRAME|INPUT|BUTTON)$/i.test(el.tagName)) continue;
       var cs = getComputedStyle(el);
       if (lum(cs.backgroundColor) > 0.55) el.classList.add("rd-hl");
     }
@@ -299,7 +299,7 @@
     return b;
   }
 
-  /** Top-right pill with a back button. */
+  /** Top-left pill with a back button. */
   function backBar() {
     var bar = document.createElement("div");
     bar.id = "rd-back"; bar.className = "rd-pill";
@@ -309,7 +309,7 @@
   }
 
   /**
-   * Top-left focus timer. State lives in localStorage so it keeps running
+   * Top-right focus timer. State lives in localStorage so it keeps running
    * across page loads: {dur: ms, end: timestamp|null (running), left: ms (paused)}.
    */
   function focusTimer() {
@@ -399,6 +399,8 @@
     [600, 1500, 3500, 7000].forEach(function (t) { setTimeout(fitBoxes, t); });
     [300, 2000, 6000].forEach(function (t) { setTimeout(fixHighlights, t); });
     document.addEventListener("click", onTabClick, true);
+    // iOS Safari only shows :active press states when a touchstart listener exists.
+    document.addEventListener("touchstart", function () {}, { passive: true });
 
     // OpenDSA's own "Login" link cannot work here: route it to our page.
     document.addEventListener("click", function (e) {
