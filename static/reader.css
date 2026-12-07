@@ -352,13 +352,52 @@ html:not(.rd-on) #rd-edge { display: none; }
   .rd-pill, #rd-progress, #rd-edge { display: none !important; }
 }
 
-/* ---------- Highlights (OpenDSA/Sphinx yellow marks) ---------- */
-html.rd-on :is(mark, .highlighted, .hll) { color: inherit !important; }
-html.rd-on[data-rd-theme="dark"] :is(mark, .highlighted, .hll, .rd-hl) {
-  background: rgba(255, 159, 10, .26) !important; color: var(--rd-fg) !important;
+/* ---------- Highlights in the text (OpenDSA/Sphinx yellow marks) ----------
+   Apple's highlight is yellow: a soft systemYellow wash, text keeps its colour.
+   Never inside slideshows/exercises: they are light boxes with their own rules below. */
+html.rd-on :is(mark, .highlighted, .hll):not(.rd-fit *) { color: inherit !important; }
+html.rd-on :is(mark, .highlighted, .hll):not(.rd-fit *) {
+  background: rgba(255, 204, 0, .32) !important; border-radius: 4px; box-shadow: none !important;
+}
+html.rd-on[data-rd-theme="dark"] :is(mark, .highlighted, .hll, .rd-hl):not(.rd-fit *) {
+  background: rgba(255, 214, 10, .24) !important; color: var(--rd-fg) !important;
   border-radius: 4px; box-shadow: none !important;
 }
 html.rd-on[data-rd-theme="dark"] .rd-hl * { color: inherit !important; }
+
+/* ---------- Highlights in slideshows and exercises ----------
+   OpenDSA/JSAV use raw web colours (yellow, #ddf, #FFB6C1, #f00, #3f5) with
+   black text. Each keeps its meaning but becomes the matching Apple system
+   colour (light appearance, since the boxes are light in every theme):
+   yellow = highlight, blue = selected/processing, red = special/error,
+   green = done. Tints keep near-black text readable. */
+html.rd-on .rd-fit {
+  --ap-yellow: #ffe27a;  --ap-yellow-soft: #fff4c7; --ap-yellow-line: #ffcc00;
+  --ap-blue: #d6e8ff;    --ap-blue-line: #007aff;
+  --ap-red: #ffd5d3;     --ap-red-strong: #ff3b30;
+  --ap-green: #cdf3d8;   --ap-green-line: #34c759;
+  --ap-text: #1d1d1f;
+}
+html.rd-on .rd-fit :is(.jsavhighlight, .jsavhighlight .jsavvalue, mark, .hll, .highlighted,
+  .jsav-pair-values.jsav-pair-values-highlight) {
+  background-color: var(--ap-yellow) !important; color: var(--ap-text) !important;
+}
+html.rd-on .rd-fit .jsavnode.sorted { background-color: var(--ap-yellow-soft) !important; color: var(--ap-text) !important; }
+html.rd-on .rd-fit :is(.processing, .selected, .selected .jsavvalue,
+  .jsav-pair-key.jsav-pair-key-highlight) {
+  background-color: var(--ap-blue) !important; color: var(--ap-text) !important;
+}
+html.rd-on .rd-fit .jsavtreenode.jsavredblacknode.selected { box-shadow: 0 0 0 4px rgba(0, 122, 255, .35) !important; }
+html.rd-on .rd-fit :is(.special, .redbg) { background-color: var(--ap-red) !important; color: var(--ap-text) !important; }
+html.rd-on .rd-fit :is(.redback, .jsavtreenode.rednode) { background-color: var(--ap-red-strong) !important; color: #fff !important; }
+html.rd-on .rd-fit :is(.greenbg, .greenbg .jsavvalue, .jsav-pair.jsav-pair-highlight) {
+  background-color: var(--ap-green) !important; color: var(--ap-text) !important;
+}
+/* Current line of pseudocode: Xcode-style blue wash with a bar on the left. */
+html.rd-on .rd-fit .jsavcodeline.jsavhighlight {
+  background-color: rgba(0, 122, 255, .12) !important; color: var(--ap-text) !important;
+  box-shadow: inset 3px 0 0 var(--ap-blue-line); border-radius: 3px;
+}
 
 /* Code inside slideshows/exercises stays light like the box around it */
 html.rd-on .rd-fit pre { background: #f5f5f7 !important; color: #1d1d1f !important; border-color: #e5e5ea !important; }
