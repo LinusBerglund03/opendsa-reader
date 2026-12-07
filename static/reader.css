@@ -74,6 +74,7 @@ html.rd-on :is(p, li, dd, td, th, blockquote) {
   font-family: var(--rd-font) !important;
   font-size: inherit; color: inherit; line-height: inherit;
 }
+html.rd-on :is(p, li, dd, blockquote) { text-align: left !important; }  /* justify leaves rivers in a narrow column */
 html.rd-on p { margin: 0 0 1.1em !important; hyphens: auto; -webkit-hyphens: auto; overflow-wrap: break-word; }
 html.rd-on :is(h1, h2, h3, h4, h5, h6) {
   font-family: var(--rd-ui) !important; color: var(--rd-fg) !important;
@@ -83,13 +84,21 @@ html.rd-on :is(h1, h2, h3, h4, h5, h6) {
 }
 html.rd-on h1 { font-size: 1.95em !important; margin: 1.3em 0 .45em !important; }
 html.rd-on h2 { font-size: 1.4em !important; margin: 1.7em 0 .45em !important; }
-html.rd-on h3 { font-size: 1.15em !important; margin: 1.5em 0 .35em !important; }
-html.rd-on h4 { font-size: 1em !important; margin: 1.3em 0 .3em !important; }
+html.rd-on h3 { font-size: 1.15em !important; margin: 1.5em 0 .35em !important; letter-spacing: -0.012em; }
+html.rd-on h4 { font-size: 1em !important; margin: 1.3em 0 .3em !important; letter-spacing: 0; }
 html.rd-on .headerlink { display: none !important; }
 html.rd-on a { color: var(--rd-accent) !important; text-decoration: none !important; }
 html.rd-on .rd-main p a, html.rd-on .rd-main li a { text-decoration: underline !important;
   text-decoration-thickness: .06em !important; text-underline-offset: .2em; text-decoration-color: color-mix(in srgb, var(--rd-accent) 45%, transparent) !important; }
 html.rd-on :is(ul, ol) { padding-left: 1.3em !important; margin: 0 0 1.1em !important; }
+/* Table of contents: a calm list of rows, not bold underlined links. */
+html.rd-on .rd-main .toctree-wrapper ul { padding-left: 0 !important; list-style: none !important; margin: 0 0 .4em !important; }
+html.rd-on .rd-main .toctree-wrapper ul ul { padding-left: 1em !important; }
+html.rd-on .rd-main .toctree-wrapper li { padding-left: 0 !important; margin: 0 !important; list-style: none !important; }
+html.rd-on .rd-main .toctree-wrapper a {
+  display: block; padding: .3em 0; font-family: var(--rd-ui) !important; font-size: .9em;
+  font-weight: 400 !important; line-height: 1.35; text-decoration: none !important;
+}
 html.rd-on li { margin: .3em 0 !important; }
 html.rd-on hr { border: 0 !important; border-top: 1px solid var(--rd-border) !important; margin: 2.5em 0 !important; }
 html.rd-on blockquote { border-left: 3px solid var(--rd-border) !important; margin: 1.2em 0 !important; padding: .1em 0 .1em 1em !important; color: var(--rd-muted) !important; }
@@ -110,10 +119,18 @@ html.rd-on .header :is(h1, h2) {
 }
 html.rd-on .header h1 { font-size: .95rem !important; font-weight: 600 !important; }
 html.rd-on .header h1 a { color: var(--rd-fg) !important; }
-html.rd-on .header h2 { font-size: .72rem !important; font-weight: 600 !important; color: var(--rd-muted) !important;
-  text-transform: uppercase !important; letter-spacing: .06em; }
+html.rd-on .header h2 { font-size: .8rem !important; font-weight: 500 !important; color: var(--rd-muted) !important; }
 html.rd-on .header img { height: 22px !important; width: auto !important; vertical-align: middle; }
 html.rd-on .header * { position: static !important; float: none !important; }
+html.rd-on .header { display: flex !important; align-items: center; gap: .7rem; padding: 0 0 .6rem !important; }
+html.rd-on .header :is(.title-wrapper, .title-inbetween, .title-content) {
+  display: block !important; height: auto !important; min-height: 0 !important; padding: 0 !important; margin: 0 !important; width: auto !important;
+}
+html.rd-on .rd-gone { display: none !important; }
+/* The toolbar's account button replaces OpenDSA's own login/register links. */
+html.rd-on .header :is(#login-link, #registration-link, #username-link) { display: none !important; }
+html.rd-on .topnav a:is([href*="/source/"], .abt) { display: none !important; }
+html.rd-on :is(.topnav, .bottomnav) a { font-family: var(--rd-ui) !important; font-weight: 500 !important; }
 html.rd-on :is(.topnav, .bottomnav, .related) {
   display: flex !important; flex-wrap: wrap; gap: .35rem 1rem; justify-content: space-between;
   border-bottom: 1px solid var(--rd-border) !important; padding: .6rem 0 !important; margin: .6rem 0 0 !important;
@@ -190,8 +207,8 @@ html.rd-on :is(.topic, .admonition, .note, .warning, .sidebar, .example) {
   box-shadow: none !important; float: none !important; width: auto !important; max-width: 100% !important;
 }
 html.rd-on :is(.topic-title, .admonition-title, .sidebar-title) {
-  font-family: var(--rd-ui) !important; font-size: .72rem !important; font-weight: 700 !important;
-  text-transform: uppercase; letter-spacing: .07em; color: var(--rd-accent) !important;
+  font-family: var(--rd-ui) !important; font-size: .82em !important; font-weight: 600 !important;
+  color: var(--rd-accent) !important;
   margin: 0 0 .45rem !important; background: none !important; border: 0 !important; padding: 0 !important;
 }
 
@@ -206,7 +223,8 @@ html.rd-on th { background: var(--rd-surface) !important; font-family: var(--rd-
 /* ---------- Interactive content: scaled to fit (reader.js), always light ---------- */
 html.rd-on .embedContainer {
   max-width: 100% !important; width: auto !important; margin: 1.6em 0 !important; padding: 0 !important;
-  background: transparent !important; border: 0 !important; overflow: hidden;
+  background: transparent !important; border: 0 !important;
+  overflow: visible !important;   /* the phone's edge-to-edge box must not be clipped to the column */
 }
 html.rd-on .rd-fit-wrap {
   max-width: 100%; overflow-x: auto; overflow-y: visible; -webkit-overflow-scrolling: touch;
@@ -228,6 +246,8 @@ html.rd-on :is(.avcontainer, .jsavcontainer, .ssAV).rd-fit {
   font-family: var(--rd-ui) !important; font-size: 15px !important;
   line-height: 1.4 !important; padding: .5rem !important; margin: 1.6em 0 !important;
 }
+html.rd-on .rd-fit .jsavoutput { width: auto !important; max-width: 100% !important; }  /* fixed 800px line */
+html.rd-on .rd-fit .jsavcontrols > span { margin: 10px 6px !important; }  /* 40px gaps wrap on a phone */
 html.rd-on .rd-fit :is(p, li, span, div) { font-family: inherit !important; color: inherit; line-height: inherit !important; }
 html.rd-on .rd-fit button, html.rd-on .rd-main button:not(.rd-btn) { font-family: var(--rd-ui) !important; }
 html.rd-on :is(.MathJax, .MathJax_Display, mjx-container) { color: inherit !important; }
@@ -256,7 +276,7 @@ html:not(.rd-on) .rd-pill { --rd-fg: #1d1d1f; --rd-accent: #0066cc; --rd-ui: sys
   -webkit-user-select: none; user-select: none;
 }
 .rd-pill .rd-btn:hover { background: color-mix(in srgb, var(--rd-fg, #000) 9%, transparent); }
-.rd-pill .rd-btn:active { background: color-mix(in srgb, var(--rd-fg, #000) 16%, transparent); }
+.rd-pill .rd-btn:active { background: color-mix(in srgb, var(--rd-fg, #000) 16%, transparent); transform: scale(.94); transition: transform 80ms ease-out, background 80ms; }
 .rd-pill .rd-btn[aria-pressed="true"] { color: var(--rd-accent, #06c); }
 .rd-pill .rd-btn:focus-visible { outline: 2px solid var(--rd-accent, #06c); outline-offset: -2px; }
 .rd-pill svg { width: 21px; height: 21px; }
@@ -269,11 +289,25 @@ html:not(.rd-on) .rd-pill { --rd-fg: #1d1d1f; --rd-accent: #0066cc; --rd-ui: sys
 #rd-toolbar .rd-warn .rd-dot { background: #ff453a; }
 #rd-timer .rd-btn { font-size: 14px; color: var(--rd-muted, #6e6e73); }
 #rd-timer .rd-time { min-width: 92px; color: var(--rd-fg, #1d1d1f); font-size: 16px; font-variant-numeric: tabular-nums; }
+#rd-timer .rd-digits { font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; }
 #rd-timer .rd-time svg { width: 15px; height: 15px; color: var(--rd-accent, #06c); }
-#rd-timer .rd-run { width: 8px; height: 8px; border-radius: 50%; background: #30d158; animation: rd-pulse 2s ease-in-out infinite; }
+/* Running: a still dot instead of the play icon (nothing moves while you read). */
+#rd-timer .rd-run { display: none; width: 8px; height: 8px; border-radius: 50%; background: #30d158; }
+#rd-timer.rd-running .rd-run { display: block; }
+#rd-timer.rd-running .rd-time svg { display: none; }
 #rd-timer.rd-running .rd-time { color: var(--rd-accent, #06c); }
 #rd-timer.rd-done .rd-time { color: #30d158; }
-@keyframes rd-pulse { 50% { opacity: .35; } }
+
+/* Scroll edge: text fades and blurs where it slides under the top pills. */
+#rd-edge {
+  position: fixed; left: 0; right: 0; top: 0; z-index: 2147482999; pointer-events: none;
+  height: calc(env(safe-area-inset-top) + 76px);
+  background: linear-gradient(to bottom, var(--rd-bg) 20%, color-mix(in srgb, var(--rd-bg) 70%, transparent) 60%, transparent);
+  -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
+  -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent);
+  mask-image: linear-gradient(to bottom, #000 55%, transparent);
+}
+html:not(.rd-on) #rd-edge { display: none; }
 #rd-progress {
   position: fixed; left: 0; top: 0; height: 2px; width: 0; z-index: 2147483000;
   background: var(--rd-accent, #06c); transition: width .1s linear;
@@ -287,6 +321,8 @@ html:not(.rd-on) .rd-pill { --rd-fg: #1d1d1f; --rd-accent: #0066cc; --rd-ui: sys
     padding-right: max(1.1rem, env(safe-area-inset-right)) !important;
   }
   html.rd-on h1 { font-size: 1.7em !important; }
+  html.rd-on .rd-fit-wrap { max-width: none; margin-left: -1.1rem; margin-right: -1.1rem; border-radius: 0; }
+  html.rd-on .rd-fit-wrap :is(.rd-fit, .rd-sizer) { border-radius: 0 !important; }
   #rd-toolbar .rd-hide-phone { display: none; }
   #rd-toolbar .rd-btn { min-width: 46px; }
   #rd-timer .rd-btn { padding: 0 8px; }
@@ -295,8 +331,19 @@ html:not(.rd-on) .rd-pill { --rd-fg: #1d1d1f; --rd-accent: #0066cc; --rd-ui: sys
 @media (hover: none) {
   html.rd-on .rd-main p a, html.rd-on .rd-main li a { text-decoration-color: currentColor !important; }
 }
+@media (prefers-reduced-motion: reduce) {
+  #rd-progress, .rd-pill .rd-btn { transition: none; }
+  .rd-pill .rd-btn:active { transform: none; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .rd-pill { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--rd-surface, #fff); }
+  #rd-edge { -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+@media (prefers-contrast: more) {
+  html.rd-on { --rd-muted: var(--rd-fg); --rd-border: color-mix(in srgb, var(--rd-fg) 45%, transparent); }
+}
 @media print {
-  .rd-pill, #rd-progress { display: none !important; }
+  .rd-pill, #rd-progress, #rd-edge { display: none !important; }
 }
 
 /* ---------- Highlights (OpenDSA/Sphinx yellow marks) ---------- */

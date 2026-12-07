@@ -59,11 +59,9 @@
 
   // Interactive blocks that get scaled to fit the column.
   var FIT_SEL = "iframe, .ssAV, .jsavcontainer, .avcontainer, .ka-exercise";
-  // Below this, exercises get too small to use: they scroll inside their own box instead.
-  var MIN_ZOOM = 0.62;
-
-  // Width OpenDSA's slideshows/visualisations are laid out for (desktop).
+  // Fallback layout width for an iframe we cannot look into (cross-origin).
   var DESIGN_W = 860;
+  var FRAME_CSS = "/__reader/frame.css";
   var resizeObs = window.ResizeObserver ? new ResizeObserver(function () { refit(); }) : null;
 
   /** Wrap el once in an element that can scroll sideways by itself. */
@@ -81,55 +79,129 @@
   function unfit(el) {
     el.classList.remove("rd-fit");
     el.style.zoom = ""; el.style.transform = ""; el.style.width = el.dataset.rdW || "";
+    if (el.tagName === "IFRAME") {
+      if (el.dataset.rdH !== undefined) el.style.height = el.dataset.rdH;
+      var d = frameDoc(el);
+      if (d) d.documentElement.classList.remove("rd-frame");
+    }
     var sizer = el.parentElement;
     if (sizer && sizer.classList.contains("rd-sizer")) { sizer.style.width = ""; sizer.style.height = ""; }
   }
 
+  /** Same-origin document of an iframe once it has a body, else null. */
+  function frameDoc(el) {
+    try { var d = el.contentDocument; return d && d.body ? d : null; } catch (e) { return null; }
+  }
+
   /**
-   * Scale interactive blocks so the whole thing is visible in the column:
-   * - iframes (exercises): CSS transform inside a sized box. Safari does not
-   *   zoom iframe contents, so zoom would clip them.
-   * - slideshows/visualisations: laid out at desktop width, then zoomed, so
-   *   code and arrays keep their original layout instead of being cut off.
-   * Below MIN_ZOOM the box scrolls sideways inside itself, never the page.
+   * Let an exercise reflow to the column: frame.css lifts its fixed desktop
+   * widths. Runs again after the iframe navigates (new document).
+   */
+  function prepFrame(el, d) {
+    if (!el.dataset.rdLoad) { el.dataset.rdLoad = "1"; el.addEventListener("load", refit); }
+    d.documentElement.classList.add("rd-frame");
+    if (d.getElementById("rd-frame-css")) return;
+    var link = d.createElement("link");
+    link.id = "rd-frame-css";
+    link.rel = "stylesheet";
+    link.href = FRAME_CSS;
+    link.onload = refit;
+    (d.head || d.documentElement).appendChild(link);
+    var RO = d.defaultView && d.defaultView.ResizeObserver;
+    if (RO) new RO(function () { refit(); }).observe(d.body);
+  }
+
+  /**
+   * Width an iframe document's content really needs. scrollWidth is not
+   * enough: JSAV exercises clip a fixed-width canvas (min-width ~810px), so
+   * the right edge of the widest element counts too.
+   */
+  function contentWidth(d) {
+    var need = d.documentElement.scrollWidth;
+    var els = d.body.getElementsByTagName("*");
+    var sx = d.defaultView.pageXOffset || 0;
+    for (var i = 0; i < els.length; i++) {
+      var e = els[i];
+      if (!e.offsetWidth || e.offsetLeft < -1000) continue;  // hidden or parked off-screen (-9999px inputs)
+      var r = e.getBoundingClientRect().right + sx;
+      if (r > need) need = r;
+    }
+    return Math.ceil(need);
+  }
+
+  /**
+   * Height of an iframe document's content. The iframe is collapsed for the
+   * measurement so content tied to the viewport height (height: 100%) cannot
+   * make it grow without end; it all happens before the next paint.
+   */
+  function contentHeight(el, d) {
+    el.style.height = "0px";
+    // Khan Academy exercises keep <html> at a fixed small height: use the body too.
+    return Math.ceil(Math.max(d.documentElement.scrollHeight, d.body.scrollHeight));
+  }
+
+  /**
+   * Make interactive blocks fit the column fully, with no sideways scrolling:
+   * each block is laid out at the column width (divided by the text size, so
+   * A+ makes it bigger) and only zoomed out if its content still needs more
+   * room than that, e.g. a wide array or code listing.
+   * - iframes (exercises): reflowed with frame.css, sized to their content,
+   *   and scaled with a CSS transform (Safari does not zoom iframe contents).
+   * - slideshows/visualisations: laid out at the width, then CSS zoom.
    */
   function fitBoxes() {
     if (!document.body) return;
+    var s = state.scale;
     var nodes = document.body.querySelectorAll(FIT_SEL);
     for (var i = 0; i < nodes.length; i++) {
       var el = nodes[i];
       var outer = el.parentElement && el.parentElement.closest(FIT_SEL);
       if (outer || !state.on) { unfit(el); continue; }
       el.classList.add("rd-fit");
+      if (el.dataset.rdW === undefined) el.dataset.rdW = el.style.width || "";
 
       if (el.tagName === "IFRAME") {
+        if (el.dataset.rdH === undefined) el.dataset.rdH = el.style.height || "";
         var sizer = wrapOf(el, "rd-sizer");
         var wrap = wrapOf(sizer, "rd-fit-wrap");
-        el.style.transform = "";
-        var nat = parseFloat(el.getAttribute("width")) || el.offsetWidth || DESIGN_W;
-        if (/%$/.test(el.getAttribute("width") || "")) nat = DESIGN_W;
-        el.style.width = nat + "px";
-        var h = el.offsetHeight;
         var avail = wrap.clientWidth;
-        if (!avail || !h) continue;
-        var z = Math.min(state.scale, Math.max(MIN_ZOOM, avail / nat) * state.scale);
-        z = Math.floor(z * 1000) / 1000;
+        if (!avail) continue;
+        var d = frameDoc(el);
+        var nat, h;
+        el.style.transform = "";
+        if (d) {
+          prepFrame(el, d);
+          var w = Math.floor(avail / s);
+          el.style.width = w + "px";
+          nat = Math.max(w, contentWidth(d));
+          if (nat > w) el.style.width = nat + "px";
+          var prevH = el.style.height;
+          h = contentHeight(el, d);
+          if (h > 40) el.style.height = h + "px";
+          else { el.style.height = prevH; h = el.offsetHeight; }
+        } else {
+          nat = parseFloat(el.getAttribute("width")) || el.offsetWidth || DESIGN_W;
+          if (/%$/.test(el.getAttribute("width") || "")) nat = DESIGN_W;
+          el.style.width = nat + "px";
+          h = el.offsetHeight;
+        }
+        if (!h) continue;
+        var z = Math.floor(Math.min(s, avail / nat) * 1000) / 1000;
         el.style.transformOrigin = "0 0";
         el.style.transform = "scale(" + z + ")";
-        sizer.style.width = Math.ceil(nat * z) + "px";
+        sizer.style.width = Math.min(avail, Math.ceil(nat * z)) + "px";
         sizer.style.height = Math.ceil(h * z) + "px";
         if (resizeObs && !el.dataset.rdObs) { el.dataset.rdObs = "1"; resizeObs.observe(el); }
       } else {
         var wrap2 = wrapOf(el, "rd-fit-wrap");
-        if (el.dataset.rdW === undefined) el.dataset.rdW = el.style.width || "";
-        el.style.zoom = "1";
-        el.style.width = DESIGN_W + "px";
-        var nat2 = Math.max(DESIGN_W, el.scrollWidth);
-        el.style.width = nat2 + "px";
         var avail2 = wrap2.clientWidth;
         if (!avail2) continue;
-        var z2 = Math.min(state.scale, Math.max(MIN_ZOOM, avail2 / nat2) * state.scale);
-        el.style.zoom = String(Math.floor(z2 * 1000) / 1000);
+        var w2 = Math.floor(avail2 / s);
+        el.style.zoom = "1";
+        el.style.width = w2 + "px";
+        var nat2 = Math.max(w2, el.scrollWidth);
+        if (nat2 > w2) el.style.width = nat2 + "px";
+        el.style.zoom = String(Math.floor(Math.min(s, avail2 / nat2) * 1000) / 1000);
       }
     }
   }
@@ -160,7 +232,7 @@
     for (var i = 0; i < els.length; i++) {
       var el = els[i];
       if (el.classList.contains("rd-hl")) continue;
-      if (el.closest(".rd-fit, #rd-toolbar") || /^(IMG|SVG|CANVAS|IFRAME|INPUT|BUTTON)$/i.test(el.tagName)) continue;
+      if (el.closest(".rd-fit, .rd-pill, .rd-fit-wrap, " + FIT_SEL) || /^(IMG|SVG|CANVAS|IFRAME|INPUT|BUTTON)$/i.test(el.tagName)) continue;
       var cs = getComputedStyle(el);
       if (lum(cs.backgroundColor) > 0.55) el.classList.add("rd-hl");
     }
@@ -210,6 +282,36 @@
   function markMain() {
     var main = document.querySelector("div.content, div.body, [role='main']") || document.body;
     main.classList.add("rd-main");
+  }
+
+  /**
+   * Remove OpenDSA's layout leftovers: an empty sidebar (its search box is
+   * commented out) and the &nbsp; runs that indent the breadcrumb line.
+   */
+  function tidyChrome() {
+    var sides = document.querySelectorAll(".sidebar");
+    for (var i = 0; i < sides.length; i++) {
+      var sb = sides[i];
+      if (!sb.textContent.trim() && !sb.querySelector("img, input, svg, canvas, iframe")) sb.classList.add("rd-gone");
+    }
+    var navs = document.querySelectorAll(".topnav p, .bottomnav p");
+    for (var j = 0; j < navs.length; j++) {
+      var nodes = navs[j].childNodes;
+      for (var k = nodes.length - 1; k >= 0; k--) {
+        var n = nodes[k];
+        if (n.nodeType !== 3) continue;
+        var t = n.nodeValue.replace(/ /g, " ").trim();
+        if (t) n.nodeValue = " " + t + " "; else n.parentNode.removeChild(n);
+      }
+    }
+  }
+
+  /** Fade/blur strip under the top pills. */
+  function scrollEdge() {
+    var e = document.createElement("div");
+    e.id = "rd-edge";
+    e.setAttribute("aria-hidden", "true");
+    document.body.appendChild(e);
   }
 
   /** Open the login page, remembering which page to come back to. */
@@ -299,7 +401,7 @@
     return b;
   }
 
-  /** Top-right pill with a back button. */
+  /** Top-left pill with a back button. */
   function backBar() {
     var bar = document.createElement("div");
     bar.id = "rd-back"; bar.className = "rd-pill";
@@ -309,7 +411,7 @@
   }
 
   /**
-   * Top-left focus timer. State lives in localStorage so it keeps running
+   * Top-right focus timer. State lives in localStorage so it keeps running
    * across page loads: {dur: ms, end: timestamp|null (running), left: ms (paused)}.
    */
   function focusTimer() {
@@ -323,8 +425,12 @@
     var bar = document.createElement("div");
     bar.id = "rd-timer"; bar.className = "rd-pill";
     var minus = pillBtn("−5", "5 minuter mindre", function () { adjust(-STEP); });
-    var time = pillBtn("", "Starta / pausa fokustimer", toggle);
+    // Built once; render() only changes the text, so nothing is re-created
+    // (and no animation restarts) every second.
+    var time = pillBtn('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10-6.5z" fill="currentColor"/></svg>'
+      + '<i class="rd-run"></i><span class="rd-digits"></span>', "Starta / pausa fokustimer", toggle);
     time.classList.add("rd-time");
+    var digits = time.querySelector(".rd-digits");
     var plus = pillBtn("+5", "5 minuter mer", function () { adjust(STEP); });
     var reset = pillBtn('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.3-5.4M4.5 4.5v4h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
       "Nollställ", function () { t.end = null; t.left = t.dur; store(); render(); });
@@ -373,8 +479,8 @@
         t.end = null; t.left = 0; store();
         if (!rang) { rang = true; chime(); }
       }
-      time.innerHTML = (running ? '<i class="rd-run"></i>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10-6.5z" fill="currentColor"/></svg>')
-        + "<span>" + (t.left === 0 && !running ? "Klar!" : fmt(r)) + "</span>";
+      var label = t.left === 0 && !running ? "Klar!" : fmt(r);
+      if (digits.textContent !== label) digits.textContent = label;
       bar.classList.toggle("rd-running", running);
       bar.classList.toggle("rd-done", t.left === 0 && !running);
       reset.style.display = (running || remaining() !== t.dur) ? "" : "none";
@@ -388,6 +494,8 @@
 
   function init() {
     markMain();
+    tidyChrome();
+    scrollEdge();
     toolbar();
     focusTimer();
     backBar();
@@ -399,6 +507,8 @@
     [600, 1500, 3500, 7000].forEach(function (t) { setTimeout(fitBoxes, t); });
     [300, 2000, 6000].forEach(function (t) { setTimeout(fixHighlights, t); });
     document.addEventListener("click", onTabClick, true);
+    // iOS Safari only shows :active press states when a touchstart listener exists.
+    document.addEventListener("touchstart", function () {}, { passive: true });
 
     // OpenDSA's own "Login" link cannot work here: route it to our page.
     document.addEventListener("click", function (e) {

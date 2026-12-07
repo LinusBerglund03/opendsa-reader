@@ -17,7 +17,9 @@ A reading-mode reverse proxy for the TDDD86 book on OpenDSA (www.ida.liu.se). It
 - Claude never deploys, SSHes into or writes to the home server. The owner deploys with the commands in `README.md`.
 
 ## Design
-- The look is Apple-style: calm, dark mode that feels native, system fonts, restraint. For UI work use the `apple-design` skill and check both narrow (iPhone, 375px) and wide (iPad/desktop) views: slideshows (JSAV) and quiz boxes must fit fully without horizontal scrolling.
+- The look is Apple-style: calm, dark by default, system fonts, restraint. No emoji in the UI.
+- For design work, use the owner's skills together: `/ponytail full` (smallest complete change), `/apple-design`, `/impeccable` (run its `detect` on changed files) and `/hallmark` when it is installed.
+- Check both narrow (iPhone, 390px) and wide (iPad landscape, 1080px) views. The page itself never scrolls sideways. Slideshows (JSAV) and quiz iframes are laid out at 860px and zoomed to fit: on iPad they fit fully; on iPhone portrait they stop at 62% zoom (smaller is unreadable) and scroll sideways inside their own full-width box. Landscape fits fully.
 - Test locally: `python reader_proxy.py` (or the `opendsa-reader` entry in `.claude/launch.json`), then open http://localhost:8086. Book pages need a stored login; the login page works without one.
 
 ## Workflow
