@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- The login page shows Mac shortcuts on a Mac (⌘⇧B for the favourites bar, ⌥⌘I and ⌘R for the developer tools) and explains how to turn on Safari's developer tools. The README has step-by-step Mac instructions (Terminal, Python, unzip and start) and help for "command not found" and a busy port.
+- README: a new section for friends who get the app as a zip file, on their own computer or on a server. It is written so it can also be handed to an AI assistant. The login steps and toolbar description match the new login page and icons.
 - New login page. At the top it shows the status ("Inloggad", "Logga in" or "Inloggningen har gått ut") with one main button: "Till boken" when you're logged in, otherwise "Logga in med LiU". The three steps come in the right order (bookmark first) and fold away once you're logged in. Troubleshooting (cookie, manual paste, server log) is collected in a list like iOS Settings. "Glöm inloggningen" asks before it removes anything. Messages show on the page instead of in pop-ups, and on iPhone/iPad the page explains how to add the bookmark without a bookmarks bar.
 - The ✓ for finished modules sits on the left of the title. Every row keeps the same left margin, so titles with and without a checkmark line up in one column.
 - Fixed: finished modules got no checkmark in the table of contents. The calmer list style hid OpenDSA's green checkmark, so the reader now shows its own ✓ after finished modules.
