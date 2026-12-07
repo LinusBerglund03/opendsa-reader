@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- New login page. At the top it shows the status ("Inloggad", "Logga in" or "Inloggningen har gått ut") with one main button: "Till boken" when you're logged in, otherwise "Logga in med LiU". The three steps come in the right order (bookmark first) and fold away once you're logged in. Troubleshooting (cookie, manual paste, server log) is collected in a list like iOS Settings. "Glöm inloggningen" asks before it removes anything. Messages show on the page instead of in pop-ups, and on iPhone/iPad the page explains how to add the bookmark without a bookmarks bar.
 - The ✓ for finished modules sits on the left of the title. Every row keeps the same left margin, so titles with and without a checkmark line up in one column.
 - Fixed: finished modules got no checkmark in the table of contents. The calmer list style hid OpenDSA's green checkmark, so the reader now shows its own ✓ after finished modules.
 - Highlights in slideshows and exercises use Apple's system colours instead of OpenDSA's raw yellow, light blue, pink, red and green. Each keeps its meaning (yellow = highlighted, blue = selected or being processed, red = special, green = done). The current line of pseudocode gets a blue wash with a bar on the left, like in Xcode.

@@ -6,79 +6,177 @@
 try { document.documentElement.dataset.theme = (JSON.parse(localStorage.getItem("odsa-reader")) || {}).theme || "dark"; } catch (e) {}
 </script>
 <style>
-:root{--bg:#1c1c1e;--fg:#f2f2f7;--muted:#98989f;--card:#2c2c2e;--border:rgba(255,255,255,.1);--accent:#ff9f0a;--ok:#30d158;--bad:#ff453a;color-scheme:dark}
-:root[data-theme=sepia]{--bg:#f6f1e7;--fg:#2b2620;--muted:#7a7064;--card:#fffaf0;--border:rgba(60,40,10,.12);--accent:#a0520d;--ok:#248a3d;--bad:#c4302b;color-scheme:light}
-:root[data-theme=light]{--bg:#fff;--fg:#1d1d1f;--muted:#6e6e73;--card:#f5f5f7;--border:rgba(0,0,0,.1);--accent:#0066cc;--ok:#248a3d;--bad:#d70015;color-scheme:light}
-body{font:17px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;max-width:34em;margin:0 auto;padding:calc(env(safe-area-inset-top) + 3rem) max(1.2rem,env(safe-area-inset-right)) 4rem max(1.2rem,env(safe-area-inset-left));background:var(--bg);color:var(--fg);-webkit-font-smoothing:antialiased}
-a{color:var(--accent)} h1{font-size:2em;line-height:1.1;letter-spacing:-.022em;margin:0 0 .3em} p{margin:.4em 0 .9em}
+:root{--bg:#1c1c1e;--fg:#f2f2f7;--muted:#98989f;--card:#2c2c2e;--sep:rgba(255,255,255,.1);--accent:#ff9f0a;--on-accent:#1c1c1e;--ok:#30d158;--bad:#ff453a;color-scheme:dark}
+:root[data-theme=sepia]{--bg:#f6f1e7;--fg:#2b2620;--muted:#6f6559;--card:#fffaf0;--sep:rgba(60,40,10,.12);--accent:#a0520d;--on-accent:#fff;--ok:#248a3d;--bad:#c4302b;color-scheme:light}
+:root[data-theme=light]{--bg:#f2f2f7;--fg:#1d1d1f;--muted:#6e6e73;--card:#fff;--sep:rgba(60,60,67,.18);--accent:#0066cc;--on-accent:#fff;--ok:#248a3d;--bad:#d70015;color-scheme:light}
+
+*{box-sizing:border-box}
+body{font:17px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;
+  max-width:32rem;margin:0 auto;padding:calc(env(safe-area-inset-top) + 3.5rem) max(1.25rem,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 4rem) max(1.25rem,env(safe-area-inset-left));
+  background:var(--bg);color:var(--fg);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+a{color:var(--accent);text-underline-offset:.2em}
 ::selection{background:color-mix(in srgb,var(--accent) 30%,transparent)}
-.btn:active{transform:scale(.97)} .btn:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.lead{color:var(--muted)}
-.card{background:var(--card);border:1px solid transparent;border-radius:16px;padding:1rem 1.25rem;margin:1rem 0}
-.card h2{font-size:1.05rem;font-weight:600;letter-spacing:-.01em;margin:0 0 .4rem}
-.btn{display:inline-block;min-height:44px;box-sizing:border-box;padding:.65em 1.15em;border-radius:12px;border:0;background:var(--accent);color:#fff!important;text-decoration:none;font-family:inherit;font-weight:600;font-size:15px;line-height:1.2;cursor:pointer;transition:transform 80ms ease-out}
-:root:not([data-theme=light]):not([data-theme=sepia]) .btn:not(.ghost){color:#1c1c1e!important}
-.btn.ghost{background:transparent;color:var(--accent)!important;border:1px solid var(--border)}
-.drag{cursor:grab;box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 30%,transparent)}
-kbd{font-family:inherit;font-weight:600;font-size:.8em;border:1px solid var(--border);border-bottom-width:2px;border-radius:4px;padding:.05em .4em;background:var(--card)}
-.ok{border-color:var(--ok)} .bad{border-color:var(--bad)} .dot{display:inline-block;width:.55em;height:.55em;border-radius:50%;margin-right:.35em;vertical-align:.05em} small,.muted{color:var(--muted)}
-label{display:block;font-weight:600;font-size:14px;margin:.7em 0 .2em}
-input,textarea{width:100%;box-sizing:border-box;font:14px ui-monospace,Consolas,monospace;padding:.5em;border:1px solid var(--border);border-radius:6px;background:var(--bg);color:var(--fg)}
-details summary{cursor:pointer;font-weight:600;color:var(--accent)}
-#log{overflow-wrap:anywhere}
-@media (prefers-reduced-motion:reduce){.btn{transition:none}.btn:active{transform:none}}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:8px}
+p{margin:0}
+b{font-weight:600}
+code,kbd{font:500 .85em ui-monospace,"SF Mono",Consolas,monospace}
+kbd{padding:.05em .4em;border-radius:5px;background:var(--bg);border:1px solid var(--sep)}
+
+/* Status: the one thing the page answers. */
+.hero{text-align:center;margin-bottom:2.5rem}
+.app-icon{width:64px;height:64px;border-radius:15px;display:block;margin:0 auto 1.25rem;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+h1{font-size:1.75rem;line-height:1.15;font-weight:700;letter-spacing:-.025em;margin:0 0 .4rem;text-wrap:balance}
+h1 svg{width:1.05em;height:1.05em;vertical-align:-.17em;margin-right:.25em}
+.sub{color:var(--muted);font-size:.94rem;text-wrap:balance}
+.actions{margin-top:1.5rem;display:grid;gap:.5rem;justify-items:center}
+.note{min-height:1.4em;font-size:.88rem;color:var(--muted);margin-top:.25rem}
+.note.err{color:var(--bad)}
+
+/* Buttons */
+[hidden]{display:none!important}
+.btn{appearance:none;border:0;font-family:inherit;font-size:1rem;font-weight:600;line-height:1.2;cursor:pointer;text-decoration:none;
+  display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 1.5rem;border-radius:12px;
+  background:var(--accent);color:var(--on-accent);transition:transform 90ms ease-out,filter 90ms ease-out}
+.btn.wide{width:100%}
+.btn.tinted{min-height:44px;background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent)}
+.btn:hover{filter:brightness(1.06)}
+.btn:active{transform:scale(.97);filter:brightness(.94)}
+.link{appearance:none;background:none;border:0;font:inherit;font-size:.94rem;color:var(--accent);cursor:pointer;min-height:44px;padding:0 .75rem}
+.btn:disabled,.link:disabled{opacity:.5;cursor:default}
+
+/* Grouped lists, like iOS Settings: one surface, hairlines between rows. */
+.section{font-size:.8rem;font-weight:400;text-transform:uppercase;letter-spacing:.02em;color:var(--muted);margin:2.25rem 0 .45rem 1rem}
+.list{background:var(--card);border-radius:12px;margin:0;padding:0;list-style:none;overflow:hidden}
+.list > *{position:relative}
+.list > * + *::before{content:"";position:absolute;top:0;left:1rem;right:0;height:1px;background:var(--sep)}
+.foot{font-size:.8rem;color:var(--muted);margin:.45rem 1rem 0}
+
+/* Steps */
+.step{display:grid;grid-template-columns:1.75rem 1fr;gap:.75rem;padding:1rem}
+.num{width:1.75rem;height:1.75rem;border-radius:50%;display:grid;place-items:center;font-size:.85rem;font-weight:600;
+  background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent);font-variant-numeric:tabular-nums}
+.step h3{font-size:1rem;font-weight:600;margin:.1rem 0 .2rem}
+.step p{color:var(--muted);font-size:.94rem}
+.step .btn{margin-top:.75rem}
+.hint-touch{display:none}
+@media (hover:none){.hint-touch{display:inline}.hint-desk{display:none}}
+.drag{cursor:grab}
+.drag:active{cursor:grabbing}
+
+/* Disclosure rows */
+details > summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:.75rem;min-height:44px;padding:.65rem 1rem}
+details > summary::-webkit-details-marker{display:none}
+details > summary::after{content:"";margin-left:auto;flex:none;width:.5rem;height:.5rem;border:solid var(--muted);border-width:0 2px 2px 0;
+  transform:rotate(-45deg);transition:transform 160ms ease-out}
+details[open] > summary::after{transform:rotate(45deg)}
+.body{padding:0 1rem 1rem;font-size:.94rem;color:var(--muted)}
+.body ol{margin:.5rem 0 .75rem;padding-left:1.25rem}
+.body li{margin:.3rem 0}
+.body b{color:var(--fg)}
+#steps > summary{padding:0;min-height:0;margin:2.25rem 0 .45rem 1rem}
+#steps > summary .section{margin:0}
+
+label{display:block;font-size:.8rem;color:var(--muted);margin:.85rem 0 .3rem}
+input,textarea{width:100%;font:15px/1.4 ui-monospace,"SF Mono",Consolas,monospace;padding:.65rem .75rem;border:1px solid var(--sep);border-radius:10px;background:var(--bg);color:var(--fg)}
+input:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:-1px;border-color:transparent}
+textarea{resize:vertical}
+.body .btn{margin-top:.85rem}
+
+.log-row{font:12px/1.45 ui-monospace,"SF Mono",Consolas,monospace;padding:.45rem 0;overflow-wrap:anywhere;color:var(--fg)}
+.log-row + .log-row{border-top:1px solid var(--sep)}
+.log-row .meta{color:var(--muted)}
+.log-row.fail{color:var(--bad)}
+.log-row time{font-variant-numeric:tabular-nums}
+
+.danger{appearance:none;width:100%;background:none;border:0;font:inherit;color:var(--bad);text-align:center;min-height:44px;padding:.65rem 1rem;cursor:pointer}
+
+@media (min-width:640px){body{padding-top:calc(env(safe-area-inset-top) + 5rem)} h1{font-size:2rem}}
+@media (prefers-reduced-motion:reduce){.btn,details > summary::after{transition:none}.btn:active{transform:none}}
+@media (prefers-contrast:more){:root{--muted:var(--fg);--sep:color-mix(in srgb,var(--fg) 45%,transparent)}}
 </style></head><body>
 
-<h1>Inloggning</h1>
-<p class="lead">Servern sparar din OpenDSA-inloggning och loggar in alla sidor automatiskt, på alla enheter som använder läsläget.</p>
+<main>
+  <header class="hero" id="status" aria-live="polite">
+    <img class="app-icon" src="/__reader/icon-180.png" alt="">
+    <h1 id="title">Inloggning</h1>
+    <p class="sub" id="sub">Hämtar status …</p>
+    <div class="actions">
+      <button class="btn wide" id="primary" type="button" hidden></button>
+      <button class="link" id="recheck" type="button">Kontrollera nu</button>
+      <p class="note" id="note" role="status"></p>
+    </div>
+  </header>
 
-<div class="card" id="status"><h2>Status</h2><p class="muted">Hämtar …</p></div>
-
-<div class="card">
-  <h2>Förnya inloggningen (2 klick)</h2>
-  <ol>
-    <li>Klicka <b>Logga in med LiU</b> nedan. Du loggar in hos LiU och hamnar på den vanliga OpenDSA-sidan.</li>
-    <li>Klicka bokmärket <b>Till läsläget</b> i favoritfältet. Då sparas inloggningen på servern och du skickas tillbaka hit.</li>
-  </ol>
-  <p><button class="btn" id="go">Logga in med LiU</button></p>
-</div>
-
-<div class="card">
-  <h2>Bokmärket · görs en gång per webbläsare</h2>
-  <p>Visa favoritfältet med <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>B</kbd>. Dra sedan den här knappen till fältet:</p>
-  <p><a class="btn drag" id="bm" href="#">Till läsläget</a></p>
-  <p><small>Går det inte att dra? <a href="#" id="copy">Kopiera koden</a>. Skapa sedan en ny favorit, döp den till "Till läsläget" och klistra in koden som URL.</small></p>
-</div>
-
-<div class="card" id="cookiecard">
-  <h2>Övningar sparas inte? Lägg till cookien (en gång per inloggning)</h2>
-  <p><small>Övningarna kräver även LiU-inloggningens cookie. Den är skyddad, så bokmärket kan inte läsa den.</small></p>
-  <ol style="font-size:.9em">
-    <li>Logga in på den vanliga OpenDSA-sidan (<b>Logga in med LiU</b> ovan) och öppna ett avsnitt med övningar.</li>
-    <li>Tryck <kbd>F12</kbd> och välj fliken <b>Network</b>. Ladda om sidan med <kbd>F5</kbd>.</li>
-    <li>Skriv <code>server</code> i filterrutan och klicka på första raden (t.ex. <code>check_login</code> eller <code>odsa_exercise_progresses</code>).</li>
-    <li>Under <b>Headers → Request Headers</b>: högerklicka på <b>Cookie</b>, välj <i>Copy value</i> och klistra in nedan.</li>
-  </ol>
-  <textarea id="qc" rows="3" placeholder="sessionid=...; csrftoken=..."></textarea>
-  <p style="margin-top:.6em"><button class="btn" id="qsave">Spara cookie</button></p>
-</div>
-
-<div class="card">
-  <h2>Senaste anrop till OpenDSA-servern</h2>
-  <div id="log"><small class="muted">Inga anrop än.</small></div>
-</div>
-
-<div class="card">
-  <details id="manual">
-    <summary>Klistra in manuellt (om bokmärket inte fungerar)</summary>
-    <p><small>Logga in på den vanliga OpenDSA-sidan. Tryck <kbd>F12</kbd> och gå till fliken <b>Application</b>. Under <b>Local storage</b> väljer du <code>https://www.ida.liu.se</code> och kopierar värdena för <code>username</code> och <code>session_key</code>. Om det inte räcker: kopiera även raden <b>Cookie</b> från ett anrop till <code>/opendsa/server/</code> i fliken <b>Network</b>.</small></p>
-    <label for="mu">username</label><input id="mu" autocomplete="off">
-    <label for="mk">session_key</label><input id="mk" autocomplete="off">
-    <label for="mc">Cookie (valfritt)</label><textarea id="mc" rows="2"></textarea>
-    <p style="margin-top:.8em"><button class="btn" id="save">Spara</button>
-    <button class="btn ghost" id="forget">Glöm inloggningen</button></p>
+  <details id="steps" open>
+    <summary><h2 class="section">Så loggar du in</h2></summary>
+    <ol class="list">
+      <li class="step">
+        <span class="num">1</span>
+        <div>
+          <h3>Lägg till bokmärket</h3>
+          <p>En gång per webbläsare.
+            <span class="hint-desk">Visa favoritfältet med <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>B</kbd> och dra knappen dit.</span>
+            <span class="hint-touch">Kopiera koden, spara ett bokmärke för valfri sida och byt bokmärkets adress mot koden.</span></p>
+          <a class="btn tinted drag" id="bm" href="#">Till läsläget</a>
+          <p style="margin-top:.6rem"><a href="#" id="copy">Kopiera koden</a></p>
+        </div>
+      </li>
+      <li class="step">
+        <span class="num">2</span>
+        <div>
+          <h3>Logga in med LiU</h3>
+          <p>Du loggar in hos LiU och hamnar på den vanliga OpenDSA-sidan.</p>
+          <button class="btn tinted" id="go" type="button">Logga in med LiU</button>
+        </div>
+      </li>
+      <li class="step">
+        <span class="num">3</span>
+        <div>
+          <h3>Klicka bokmärket</h3>
+          <p>Inloggningen sparas på servern och du skickas tillbaka hit. Sedan är alla enheter som använder läsläget inloggade.</p>
+        </div>
+      </li>
+    </ol>
   </details>
-</div>
+
+  <h2 class="section">Felsökning</h2>
+  <div class="list">
+    <details id="cookiecard">
+      <summary>Övningar sparas inte</summary>
+      <div class="body">
+        <p>Övningarna kräver även LiU-inloggningens cookie. Den är skyddad, så bokmärket kan inte läsa den. Lägg till den en gång per inloggning:</p>
+        <ol>
+          <li>Logga in på den vanliga OpenDSA-sidan och öppna ett avsnitt med övningar.</li>
+          <li>Tryck <kbd>F12</kbd>, välj fliken <b>Network</b> och ladda om sidan med <kbd>F5</kbd>.</li>
+          <li>Skriv <code>server</code> i filterrutan och klicka på första raden, till exempel <code>check_login</code>.</li>
+          <li>Under <b>Headers → Request Headers</b>: högerklicka på <b>Cookie</b>, välj <i>Copy value</i> och klistra in här.</li>
+        </ol>
+        <label for="qc">Cookie</label>
+        <textarea id="qc" rows="3" placeholder="sessionid=...; csrftoken=..."></textarea>
+        <button class="btn tinted" id="qsave" type="button">Spara cookie</button>
+      </div>
+    </details>
+    <details id="manual">
+      <summary>Klistra in inloggningen manuellt</summary>
+      <div class="body">
+        <p>Om bokmärket inte fungerar: logga in på den vanliga OpenDSA-sidan, tryck <kbd>F12</kbd> och gå till <b>Application → Local storage → https://www.ida.liu.se</b>. Kopiera <code>username</code> och <code>session_key</code>. Räcker inte det, kopiera även <b>Cookie</b> från ett anrop till <code>/opendsa/server/</code> i fliken <b>Network</b>.</p>
+        <label for="mu">username</label><input id="mu" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <label for="mk">session_key</label><input id="mk" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <label for="mc">Cookie (valfritt)</label><textarea id="mc" rows="2" spellcheck="false"></textarea>
+        <button class="btn tinted" id="save" type="button">Spara</button>
+      </div>
+    </details>
+    <details id="logrow">
+      <summary>Senaste anrop till OpenDSA-servern</summary>
+      <div class="body" id="log"><p>Inga anrop än.</p></div>
+    </details>
+  </div>
+  <p class="foot">Servern kontrollerar inloggningen var 30:e minut.</p>
+
+  <div class="list" id="forgetgroup" style="margin-top:2.25rem" hidden>
+    <button class="danger" id="forget" type="button">Glöm inloggningen</button>
+  </div>
+</main>
 
 <script>
 /**
@@ -99,33 +197,62 @@ details summary{cursor:pointer;font-weight:600;color:var(--accent)}
   function esc(x) { return String(x).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
 
   /** Format a unix timestamp in Swedish local time. */
-  function when(t) { return t ? new Date(t * 1000).toLocaleString("sv-SE") : "–"; }
+  function when(t) {
+    if (!t) return "–";
+    var d = new Date(t * 1000), time = d.toLocaleTimeString("sv-SE", { hour: "2-digit", minute: "2-digit" });
+    return d.toDateString() === new Date().toDateString() ? time
+      : d.toLocaleDateString("sv-SE", { day: "numeric", month: "short" }) + " " + time;
+  }
 
+  /** Show a short message under the status (error = red). */
+  function note(text, err) {
+    var n = $("note");
+    n.textContent = text || "";
+    n.classList.toggle("err", !!err);
+  }
+
+  var ICON = {
+    ok: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="var(--ok)"/><path d="M7 12.4l3.2 3.1L17 8.8" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    bad: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="var(--bad)"/><path d="M12 6.8v6.4" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="17" r="1.45" fill="#fff"/></svg>'
+  };
+
+  var state = "loading";
   /** Render the server's session status. */
   function render(s) {
-    var el = $("status");
-    el.classList.remove("ok", "bad");
-    var html = "<h2>Status</h2>";
+    var title, sub;
     if (!s.has_key) {
-      html += "<p><b>Inte inloggad.</b> Följ stegen nedan.</p>";
-      el.classList.add("bad");
+      state = "none";
+      title = "Logga in";
+      sub = "Servern sparar din OpenDSA-inloggning, så att alla enheter som använder läsläget blir inloggade.";
+    } else if (s.valid === false) {
+      state = "expired";
+      title = ICON.bad + "Inloggningen har gått ut";
+      sub = "Logga in igen med stegen nedan. Servern svarade: " + esc(s.check_detail || "–");
     } else {
-      var v = s.valid === true ? ["ok", "giltig"] : s.valid === false ? ["bad", "har gått ut / avvisas"] : ["muted", "okontrollerad"];
-      html += "<p><b>" + esc(s.username || "?") + "</b> · <span class=\"dot\" style=\"background:var(--" + v[0] + ")\"></span>" + v[1] + "</p>"
-        + "<p><small>Sparad " + when(s.imported_at) + " · kontrollerad " + when(s.checked_at)
-        + (s.has_cookie ? " · med cookie" : "") + "<br>Svar från servern: " + esc(s.check_detail || "–") + "</small></p>";
-      el.classList.add(s.valid === false ? "bad" : "ok");
+      state = "ok";
+      title = (s.valid === true ? ICON.ok : "") + "Inloggad";
+      sub = "<b>" + esc(s.username || "?") + "</b>" + (s.valid === true ? "" : " · inte kontrollerad än")
+        + "<br>Sparad " + when(s.imported_at) + " · kontrollerad " + when(s.checked_at) + (s.has_cookie ? " · med cookie" : "");
     }
-    html += '<p><a class="btn ghost" href="' + back + '">Till boken</a> <button class="btn ghost" id="recheck">Kontrollera nu</button></p>';
-    el.innerHTML = html;
-    $("recheck").onclick = function () { status(true); };
+    $("title").innerHTML = title;
+    $("sub").innerHTML = sub;
+    var p = $("primary");
+    p.hidden = false;
+    p.textContent = state === "ok" ? "Till boken" : "Logga in med LiU";
+    $("go").hidden = state !== "ok";            // the big button already does it otherwise
+    $("steps").open = state !== "ok";
+    $("forgetgroup").hidden = state === "none";
   }
 
   /** Fetch status (optionally forcing a check against the score server). */
   function status(check) {
+    $("recheck").disabled = true;
+    if (check) note("Kontrollerar …");
     return fetch(API + (check ? "?check=1" : ""), { cache: "no-store" })
-      .then(function (r) { return r.json(); }).then(render)
-      .catch(function (e) { $("status").innerHTML = "<h2>Status</h2><p>Fel: " + e + "</p>"; });
+      .then(function (r) { return r.json(); })
+      .then(function (s) { render(s); note(check ? "Kontrollerad nu." : ""); })
+      .catch(function (e) { note("Kunde inte hämta status: " + e.message, true); })
+      .then(function () { $("recheck").disabled = false; });
   }
 
   /** Store a session on the server. */
@@ -134,46 +261,61 @@ details summary{cursor:pointer;font-weight:600;color:var(--accent)}
       method: "POST",
       headers: { "Content-Type": "application/json", "X-Reader": "1" },
       body: JSON.stringify(obj)
-    }).then(function (r) { return r.json(); }).then(function (s) { render(s); return s; });
+    }).then(function (r) { return r.json(); }).then(function (s) { if (!s.error) render(s); return s; });
   }
 
-  // Bookmarklet: runs on www.ida.liu.se and sends the session here.
-  var bm = "javascript:(function(){var s=localStorage;if(!s.session_key){alert('Ingen OpenDSA-inloggning hittades på den här sidan.\\n\\nlocalStorage: '+Object.keys(s).join(', ')+'\\ncookies: '+document.cookie.split(';').map(function(c){return c.split('=')[0].trim()}).join(', ')+'\\n\\nSkicka den här texten till Claude om du var inloggad.');return;}"
-    + "location.href='" + location.origin + "/__reader/login.html?back='+encodeURIComponent(location.pathname)+'#'+encodeURIComponent(JSON.stringify({u:s.username,k:s.session_key,c:document.cookie}));})();";
-  $("bm").setAttribute("href", bm);
-  $("bm").onclick = function (e) { e.preventDefault(); alert("Dra knappen till favoritfältet i stället för att klicka."); };
-  $("copy").onclick = function (e) {
-    e.preventDefault();
-    navigator.clipboard.writeText(bm).then(function () { alert("Koden är kopierad."); });
-  };
-
-  $("go").onclick = function () {
+  /** Start the LiU login on the real OpenDSA site. */
+  function login() {
+    note("Öppnar LiU-inloggningen …");
     fetch("/opendsa/server/score/login_redirect/", {
       method: "POST",
       headers: { "Content-Type": "application/json; charset=utf-8" },
       body: JSON.stringify({ book: BOOK, score_url: "/opendsa/server/score/", current_url: UPSTREAM + back })
     }).then(function (r) { return r.json(); }).then(function (d) {
       location.href = d.alt_url ? UPSTREAM + d.alt_url.replace(/^https?:\/\/[^/]+/, "") : UPSTREAM + back;
-    }).catch(function (e) { alert("Kunde inte nå OpenDSA-servern: " + e); });
+    }).catch(function (e) { note("Kunde inte nå OpenDSA-servern: " + e.message, true); });
+  }
+
+  $("primary").onclick = function () { if (state === "ok") location.href = back; else login(); };
+  $("go").onclick = login;
+  $("recheck").onclick = function () { status(true); };
+
+  // Bookmarklet: runs on www.ida.liu.se and sends the session here.
+  var bm = "javascript:(function(){var s=localStorage;if(!s.session_key){alert('Ingen OpenDSA-inloggning hittades på den här sidan.\\n\\nlocalStorage: '+Object.keys(s).join(', ')+'\\ncookies: '+document.cookie.split(';').map(function(c){return c.split('=')[0].trim()}).join(', ')+'\\n\\nSkicka den här texten till Claude om du var inloggad.');return;}"
+    + "location.href='" + location.origin + "/__reader/login.html?back='+encodeURIComponent(location.pathname)+'#'+encodeURIComponent(JSON.stringify({u:s.username,k:s.session_key,c:document.cookie}));})();";
+  $("bm").setAttribute("href", bm);
+  $("bm").onclick = function (e) { e.preventDefault(); note("Dra knappen till favoritfältet i stället för att klicka på den."); };
+  $("copy").onclick = function (e) {
+    e.preventDefault();
+    var a = this;
+    navigator.clipboard.writeText(bm).then(function () {
+      a.textContent = "Koden är kopierad";
+      setTimeout(function () { a.textContent = "Kopiera koden"; }, 2500);
+    }, function () { note("Kunde inte kopiera. Markera och kopiera knappens adress i stället.", true); });
   };
 
   $("save").onclick = function () {
+    if (!$("mk").value.trim()) return note("Fyll i session_key först.", true);
     store({ username: $("mu").value, key: $("mk").value, cookie: $("mc").value })
-      .then(function (s) { if (s.error) alert(s.error); });
+      .then(function (s) { note(s.error ? s.error : "Inloggningen är sparad.", !!s.error); });
   };
   $("forget").onclick = function () {
-    fetch(API, { method: "DELETE" }).then(function (r) { return r.json(); }).then(render);
+    if (!confirm("Glömma inloggningen på servern? Alla enheter blir utloggade tills du loggar in igen.")) return;
+    fetch(API, { method: "DELETE" }).then(function (r) { return r.json(); })
+      .then(function (s) { render(s); note("Inloggningen är borttagen."); scrollTo({ top: 0, behavior: "smooth" }); });
   };
 
   /** Save only the cookie, keeping the stored key. */
   $("qsave").onclick = function () {
     var c = $("qc").value.trim();
-    if (!c) return alert("Klistra in cookie-värdet först.");
+    if (!c) return note("Klistra in cookie-värdet först.", true);
     fetch(API).then(function (r) { return r.json(); }).then(function (s) {
-      if (!s.has_key) return alert("Spara inloggningen med bokmärket först.");
+      if (!s.has_key) return note("Spara inloggningen med bokmärket först.", true);
       return fetch(API, { method: "POST", headers: { "Content-Type": "application/json", "X-Reader": "1" },
         body: JSON.stringify({ cookie: c, keep_key: true }) }).then(function (r) { return r.json(); }).then(function (s) {
-          render(s); $("qc").value = ""; alert(s.error ? s.error : "Cookien är sparad. Testa en övning igen.");
+          if (!s.error) { render(s); $("qc").value = ""; }
+          note(s.error ? s.error : "Cookien är sparad. Testa en övning igen.", !!s.error);
+          scrollTo({ top: 0, behavior: "smooth" });
         });
     });
   };
@@ -184,10 +326,10 @@ details summary{cursor:pointer;font-weight:600;color:var(--accent)}
       if (!rows.length) return;
       $("log").innerHTML = rows.slice(0, 15).map(function (r) {
         var bad = r.status >= 400;
-        return '<div style="font:12px/1.4 ui-monospace,Consolas,monospace;margin:.5em 0;color:' + (bad ? "var(--bad)" : "inherit") + '">'
-          + new Date(r.t * 1000).toLocaleTimeString("sv-SE") + " " + r.method + " " + r.status + " " + esc(r.path)
-          + "<br><span class='muted'>cookies: " + esc(r.cookies_sent.join(", ") || "–") + (r.set_cookie.length ? " · set: " + esc(r.set_cookie.join(", ")) : "")
-          + (bad ? "<br>svar: " + esc(r.response.slice(0, 200)) : "") + "</span></div>";
+        return '<div class="log-row' + (bad ? " fail" : "") + '"><time>' + new Date(r.t * 1000).toLocaleTimeString("sv-SE") + "</time> "
+          + r.method + " " + r.status + " " + esc(r.path)
+          + '<br><span class="meta">cookies: ' + esc(r.cookies_sent.join(", ") || "–") + (r.set_cookie.length ? " · set: " + esc(r.set_cookie.join(", ")) : "") + "</span>"
+          + (bad ? "<br>svar: " + esc(r.response.slice(0, 200)) : "") + "</div>";
       }).join("");
     });
   }
@@ -198,8 +340,10 @@ details summary{cursor:pointer;font-weight:600;color:var(--accent)}
     try { d = JSON.parse(decodeURIComponent(location.hash.slice(1))); } catch (e) {}
     history.replaceState(null, "", location.pathname + location.search); // drop the key from the URL
     if (d && d.k) {
+      note("Sparar inloggningen …");
       store({ username: d.u, key: d.k, cookie: d.c || "" }).then(function (s) {
-        if (s.valid !== false) setTimeout(function () { location.replace(back); }, 1200);
+        if (s.error) return note(s.error, true);
+        if (s.valid !== false) { note("Klart. Skickar dig tillbaka till boken …"); setTimeout(function () { location.replace(back); }, 1200); }
       });
       return;
     }
