@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- README: friends download the app from GitHub (Download ZIP or git clone) and update with git pull, instead of getting a zip file. A new section lets them paste one prompt into Claude Code, and step-by-step instructions for AI assistants say how to install and start the app, that the user always logs in themselves, and which files must never be touched.
 - The login page shows Mac shortcuts on a Mac (⌘⇧B for the favourites bar, ⌥⌘I and ⌘R for the developer tools) and explains how to turn on Safari's developer tools. The README has step-by-step Mac instructions (Terminal, Python, unzip and start) and help for "command not found" and a busy port.
 - README: a new section for friends who get the app as a zip file, on their own computer or on a server. It is written so it can also be handed to an AI assistant. The login steps and toolbar description match the new login page and icons.
 - New login page. At the top it shows the status ("Inloggad", "Logga in" or "Inloggningen har gått ut") with one main button: "Till boken" when you're logged in, otherwise "Logga in med LiU". The three steps come in the right order (bookmark first) and fold away once you're logged in. Troubleshooting (cookie, manual paste, server log) is collected in a list like iOS Settings. "Glöm inloggningen" asks before it removes anything. Messages show on the page instead of in pop-ups, and on iPhone/iPad the page explains how to add the bookmark without a bookmarks bar.

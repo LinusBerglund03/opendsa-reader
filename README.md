@@ -5,27 +5,50 @@ Innehållet, bilderna, kodflikarna och övningarna är OpenDSA:s original. Bara 
 
 Appen är ett litet Python-program (bara standardbiblioteket, inga paket att installera). Det körs antingen på en dator eller i Docker på en server.
 
-## Fått appen av en vän? Börja här
+## Kom igång
 
-Det här avsnittet är skrivet så att du kan följa det själv eller ge hela filen till en AI-assistent och be den guida dig.
+Appen ligger på GitHub: https://github.com/LinusBerglund03/opendsa-reader
 
 ### Innan du börjar
-- **Använd ditt eget LiU-konto.** Appen sparar din OpenDSA-inloggning och gör övningar i ditt namn. Logga aldrig in med någon annans konto, och låna inte ut din egen kopia av appen.
-- **Kör din egen kopia.** Använd inte vännens adress. Den är inloggad som vännen.
+- **Använd ditt eget LiU-konto.** Appen sparar din OpenDSA-inloggning och gör övningar i ditt namn. Logga aldrig in med någon annans konto, och låt ingen annan använda din kopia.
+- **Kör din egen kopia.** Använd inte en väns adress, den är inloggad som vännen.
 - Appen är byggd för boken **TDDD86F26**. Läser du en annan kurs pekar den fel.
-- Du behöver mappen med appen, till exempel en uppackad `opendsa-reader.zip`. Den innehåller ingen inloggning, du loggar in själv i steg 3.
+- Välj **A** om du inte har en egen server (appen körs på din dator), eller **B** om du har en server med Docker.
 
-Välj **A** om du inte har en egen server, eller **B** om du har en server med Docker.
+### Snabbast: låt Claude Code göra det
+Öppna Claude Code på datorn (A) eller servern (B) där appen ska köras och klistra in:
+
+```text
+Installera och starta OpenDSA Reader från https://github.com/LinusBerglund03/opendsa-reader.
+Läs README.md i repot och följ avsnittet "Instruktioner för AI-assistenter".
+Jag vill köra den på [den här datorn / min server med Docker].
+```
+
+Claude hämtar appen, kollar Python eller Docker, startar den och ger dig adressen till inloggningssidan. Själva inloggningen gör du alltid själv i webbläsaren (se [Logga in](#logga-in)). Andra AI-assistenter (ChatGPT med flera) kan också guida dig om du ger dem länken eller den här filen.
+
+### Instruktioner för AI-assistenter
+Det här avsnittet är skrivet för en AI-assistent (till exempel Claude Code) som installerar appen åt användaren.
+1. **Var:** fråga om appen ska köras på den här datorn (A) eller på en server med Docker (B), om användaren inte redan har sagt det.
+2. **Hämta:** `git clone https://github.com/LinusBerglund03/opendsa-reader.git` i användarens hemmapp. Finns inte git: ladda ner https://github.com/LinusBerglund03/opendsa-reader/archive/refs/heads/main.zip och packa upp den (mappen heter då `opendsa-reader-main`).
+3. **A, på datorn:**
+   - Kontrollera Python 3.9 eller senare: `python3 --version` (Mac), `python --version` eller `py --version` (Windows). Saknas Python: förklara hur det installeras (se A nedan) och fråga innan du installerar något.
+   - Starta i mappen: `python3 reader_proxy.py` (Mac) eller `python reader_proxy.py` (Windows; `start.bat` gör samma sak och öppnar webbläsaren). Programmet ska fortsätta köra, så starta det i bakgrunden eller i ett eget fönster.
+   - Kontrollera att http://localhost:8086/__reader/login.html svarar. Är port 8086 upptagen, starta med miljövariabeln `PORT=8087`.
+   - Berätta för användaren hur hen startar appen nästa gång (`start.bat` på Windows, kommandot ovan på Mac), och att den bara körs så länge fönstret är öppet.
+4. **B, på servern:** i mappen, kör `sudo docker compose up -d --build` och sedan `sudo docker compose logs --tail 20`, som ska visa `OpenDSA Reader: http://localhost:8086`. Kontrollera att `curl -sI http://localhost:8086/__reader/login.html` ger 200. Öppna inte appen mot internet. Om användaren vill nå den utifrån, hänvisa till avsnittet Säkerhet under B och sätt ett lösenord i `.env`.
+5. **Inloggning:** ge användaren adressen till inloggningssidan (`http://localhost:8086/__reader/login.html`, eller serverns IP i stället för localhost) och be hen följa de tre stegen där. Fråga aldrig efter LiU-lösenordet och skriv aldrig in det själv.
+6. **Rör inte:** `data/session.json` (användarens inloggning) och `.env` (lösenordet). Visa dem inte, committa dem inte och skicka dem inte någonstans. Ändra inte koden.
 
 ### A. På din egen dator (Windows eller Mac)
 1. **Installera Python 3.9 eller senare** om du inte redan har det.
    - Windows: installera från https://www.python.org/downloads/ och bocka i **Add Python to PATH**, eller kör `winget install Python.Python.3.12` i PowerShell.
    - Mac: öppna **Terminal** (Spotlight: `⌘ Mellanslag`, skriv Terminal) och kör `python3 --version`. Om macOS frågar om att installera kommandoradsverktygen, välj **Installera**, då följer Python 3.9 med. Annars installerar du Python från https://www.python.org/downloads/.
-2. **Starta appen.**
-   - Windows: packa upp zip-filen och dubbelklicka på `start.bat`. Ett svart fönster öppnas, och webbläsaren öppnar http://localhost:8086.
-   - Mac: dubbelklicka zip-filen i Finder så packas den upp. Skriv `cd ` (med mellanslag) i Terminal, dra mappen `opendsa-reader` till fönstret och tryck Retur. Kör sedan `python3 reader_proxy.py` och öppna http://localhost:8086 i Safari eller Chrome.
+2. **Hämta appen.** Gå till https://github.com/LinusBerglund03/opendsa-reader, klicka på den gröna knappen **Code** och välj **Download ZIP**. Packa upp filen (på Mac räcker det att dubbelklicka). Mappen heter `opendsa-reader-main`. Kan du git: `git clone https://github.com/LinusBerglund03/opendsa-reader.git`.
+3. **Starta appen.**
+   - Windows: dubbelklicka på `start.bat` i mappen. Ett svart fönster öppnas, och webbläsaren öppnar http://localhost:8086.
+   - Mac: skriv `cd ` (med mellanslag) i Terminal, dra mappen till fönstret och tryck Retur. Kör sedan `python3 reader_proxy.py` och öppna http://localhost:8086 i Safari eller Chrome.
    - Fönstret ska stå öppet så länge du läser. Stänger du det (eller trycker `Ctrl+C` i det) stängs appen.
-3. **Logga in** med stegen under [Logga in](#logga-in).
+4. **Logga in** med stegen under [Logga in](#logga-in).
 
 Appen nås bara från den datorn. Vill du läsa på mobilen när du är hemma kan du starta den så att hela hemnätverket når den. Gör det bara på ett nätverk du litar på, eftersom alla där kan använda din inloggning:
 - Windows (PowerShell, i mappen): `$env:BIND="0.0.0.0"; python reader_proxy.py`
@@ -33,14 +56,14 @@ Appen nås bara från den datorn. Vill du läsa på mobilen när du är hemma ka
 - Öppna sedan `http://<datorns-ip>:8086` på mobilen. Datorns IP-adress visas med `ipconfig` (Windows) eller i Systeminställningar → Wi-Fi (Mac). Datorn måste vara igång.
 
 ### B. På en egen server (Docker)
-1. Kopiera mappen till servern, till exempel med `scp opendsa-reader.zip <användare>@<server>:~` och `unzip opendsa-reader.zip -d opendsa-reader` på servern.
-2. Starta i mappen:
+1. Hämta och starta:
    ```bash
+   git clone https://github.com/LinusBerglund03/opendsa-reader.git
    cd opendsa-reader
    sudo docker compose up -d --build
    sudo docker compose logs --tail 20   # ska visa "OpenDSA Reader: http://localhost:8086 ..."
    ```
-3. Öppna `http://<server-ip>:8086` och logga in med stegen under [Logga in](#logga-in).
+2. Öppna `http://<server-ip>:8086` och logga in med stegen under [Logga in](#logga-in).
 
 Appen lyssnar på port 8086. Byt porten i `compose.yaml` om den redan används (`"8087:8086"` ger port 8087).
 Inloggningen sparas i `./data/session.json`. Låt den mappen vara kvar när du uppdaterar.
@@ -52,7 +75,8 @@ sudo docker compose up -d
 ```
 
 ### Uppdatera
-Du får en ny zip-fil av vännen. Ersätt filerna men behåll mappen `data/`, som har din inloggning. Starta sedan om: stäng fönstret och starta appen igen som i steg 2 (A), eller kör `sudo docker compose up -d --build` (B).
+- **Med git:** kör `git pull` i mappen. Starta sedan om appen (A), eller kör `sudo docker compose up -d --build` (B).
+- **Med Download ZIP:** ladda ner en ny zip, ersätt filerna men behåll mappen `data/`, som har din inloggning. Starta sedan om appen.
 
 ## Logga in
 Inloggningssidan finns på `/__reader/login.html` (knappen längst till höger i verktygsfältet tar dig dit). Följ de tre stegen där:
@@ -89,9 +113,9 @@ Uppdatera efter en merge till `main`:
 cd ~/opendsa-reader && sudo git pull && sudo docker compose up -d --build
 ```
 
-Skapa en zip att skicka till en vän, i repomappen på datorn. Varken inloggningen eller `.env` följer med, eftersom git inte har dem:
+Repot är publikt, så vänner hämtar appen direkt från GitHub (se [Kom igång](#kom-igång)). Varken inloggningen (`data/`) eller `.env` finns i git. Vill du ändå skicka en zip-fil, kör i repomappen på datorn (skrivbordet hittas även om det ligger i OneDrive):
 ```powershell
-git archive --format=zip -o $HOME\Desktop\opendsa-reader.zip main
+git archive --format=zip -o "$([Environment]::GetFolderPath('Desktop'))\opendsa-reader.zip" main
 ```
 
 Köra lokalt på Windows: dubbelklicka `start.bat` och öppna http://localhost:8086.
