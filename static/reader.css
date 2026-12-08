@@ -237,6 +237,49 @@ html.rd-on .rd-summary .rd-summary-note {
   font-family: var(--rd-ui); font-size: .78em; color: var(--rd-muted); margin: .9rem 0 0 !important;
 }
 
+/* ---------- Study plan before the exam, top of the contents page ---------- */
+.rd-plan { display: none; }
+html.rd-on .rd-main .rd-plan {
+  display: block; background: var(--rd-surface) !important; border-radius: 16px !important;
+  padding: 1rem 1.25rem .6rem !important; margin: 0 0 2em !important; font-family: var(--rd-ui);
+}
+html.rd-on .rd-main .rd-plan-head { display: flex; align-items: baseline; gap: .5em; margin-bottom: .2rem; }
+html.rd-on .rd-main .rd-plan h2 {
+  font-family: var(--rd-ui) !important; font-size: 1em !important; font-weight: 600 !important;
+  margin: 0 !important; padding: 0 !important; border: 0 !important; letter-spacing: 0;
+}
+html.rd-on .rd-main .rd-plan-count { margin-left: auto; font-size: .8em; color: var(--rd-muted); font-variant-numeric: tabular-nums; }
+html.rd-on .rd-main .rd-plan h3 {
+  font-family: var(--rd-ui) !important; font-size: .78em !important; font-weight: 600 !important;
+  color: var(--rd-accent) !important; margin: 1rem 0 .15rem !important; padding: 0 !important; border: 0 !important;
+}
+html.rd-on .rd-main .rd-plan ul { list-style: none !important; padding: 0 !important; margin: 0 !important; }
+html.rd-on .rd-main .rd-plan li {
+  display: flex; align-items: center; gap: .7em; margin: 0 !important; padding: 0 !important;
+  border-top: 1px solid var(--rd-border);
+}
+html.rd-on .rd-main .rd-plan h3 + ul li:first-child { border-top: 0; }
+html.rd-on .rd-main .rd-plan input {
+  appearance: none; -webkit-appearance: none; flex: none; margin: 0; cursor: pointer;
+  width: 1.3em; height: 1.3em; border-radius: 50%; border: 1.5px solid var(--rd-muted);
+  display: grid; place-content: center; transition: background-color .15s, border-color .15s;
+}
+html.rd-on .rd-main .rd-plan input:checked { background: var(--rd-accent); border-color: var(--rd-accent); }
+html.rd-on .rd-main .rd-plan input:checked::after {
+  content: ""; width: .32em; height: .62em; margin-top: -.12em;
+  border: solid var(--rd-bg); border-width: 0 .15em .15em 0; transform: rotate(45deg);
+}
+html.rd-on .rd-main .rd-plan input:focus-visible { outline: 2px solid var(--rd-accent); outline-offset: 2px; }
+html.rd-on .rd-main .rd-plan a {
+  flex: 1; min-width: 0; padding: .6em 0; font: 400 .9em/1.3 var(--rd-ui) !important;
+  color: var(--rd-fg) !important; white-space: pre-wrap; text-decoration: none !important;
+}
+html.rd-on .rd-main .rd-plan-done a { color: var(--rd-muted) !important; }
+/* The section a plan row jumps to flashes once in the table of contents. */
+html.rd-on .toctree-wrapper li.rd-plan-hit > a { animation: rd-hit 1.8s ease-out; border-radius: 6px; }
+@keyframes rd-hit { 0%, 30% { background: color-mix(in srgb, var(--rd-accent) 25%, transparent); } 100% { background: transparent; } }
+@media (prefers-reduced-motion: reduce) { html.rd-on .rd-plan input { transition: none; } }
+
 /* ---------- Tables: scroll inside themselves, never the page ---------- */
 html.rd-on .rd-main table {
   display: block; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch;

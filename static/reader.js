@@ -596,9 +596,83 @@
     }).catch(function () {});
   }
 
+  /**
+   * Study plan before the exam, at the top of the contents page: one row per
+   * book section, grouped by day. Ticks are kept in localStorage; a row's
+   * title scrolls to that section in the table of contents below.
+   */
+  var PLAN = [
+    ["Ons 9/12", ["BinaryTreeIntro", "BinaryTree", "RecursiveDS", "BinaryTreeFullThm", "BinaryTreeTraversal",
+      "WritingTraversals", "BinaryTreeImpl", "Composite", "BinaryTreeNodeSpace", "BST", "BSTDict",
+      "CompleteTree", "Heaps", "SequentialRep"]],
+    ["Tor 10/12", ["BalancedTree", "AVL", "Splay", "HashIntro", "HashFunc", "HashFuncExamp", "OpenHash",
+      "BucketHash", "HashCSimple", "HashCImproved", "HashAnal", "HashDel", "HashSumm"]],
+    ["Fre 11/12", ["GraphIntro", "GraphImpl", "GraphTraversal", "GraphTopsort", "GraphShortest",
+      "InsertionSort", "BubbleSort", "SelectionSort", "Mergesort", "MergesortImpl", "Quicksort", "Heapsort"]]
+  ];
+  function studyPlan() {
+    var main = document.querySelector(".rd-main");
+    var toc = main && main.querySelector(".toctree-wrapper");
+    if (!toc || location.pathname.split("/").pop() !== "index.html") return;
+    var PK = "rd-plan", done = {};
+    try { done = JSON.parse(localStorage.getItem(PK)) || {}; } catch (e) {}
+    var box = document.createElement("div");  // not <section>: the page-frame rules reset sections
+    box.className = "rd-plan";
+    box.setAttribute("role", "region");
+    box.setAttribute("aria-labelledby", "rd-plan-h");
+    box.innerHTML = '<div class="rd-plan-head"><h2 id="rd-plan-h">Före tentan</h2><span class="rd-plan-count"></span></div>';
+    var count = box.querySelector(".rd-plan-count"), pages = [];
+    function render() {
+      var n = pages.filter(function (p) { return done[p]; }).length;
+      count.textContent = n + " av " + pages.length + " klara";
+    }
+    PLAN.forEach(function (day) {
+      var h = document.createElement("h3");
+      h.textContent = day[0];
+      var ul = document.createElement("ul");
+      day[1].forEach(function (page) {
+        var link = main.querySelector(".toctree-wrapper a[href=\"" + page + ".html\"]");
+        if (!link) return;
+        pages.push(page);
+        var li = document.createElement("li");
+        var cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.checked = !!done[page];
+        li.classList.toggle("rd-plan-done", cb.checked);
+        var a = document.createElement("a");
+        a.href = "#";
+        a.textContent = link.textContent.replace(/^(\d+\.\d+)\.\s*/, "$1  ");
+        cb.setAttribute("aria-label", "Klar: " + a.textContent);
+        cb.addEventListener("change", function () {
+          if (cb.checked) done[page] = true; else delete done[page];
+          li.classList.toggle("rd-plan-done", cb.checked);
+          try { localStorage.setItem(PK, JSON.stringify(done)); } catch (e) {}
+          render();
+        });
+        a.addEventListener("click", function (e) {
+          e.preventDefault();
+          var row = link.closest("li") || link;
+          row.scrollIntoView({ block: "center" });  // instant: the list is long, and the flash shows where you landed
+          row.classList.remove("rd-plan-hit");
+          void row.offsetWidth;  // restart the highlight
+          row.classList.add("rd-plan-hit");
+        });
+        li.appendChild(cb);
+        li.appendChild(a);
+        ul.appendChild(li);
+      });
+      if (ul.children.length) { box.appendChild(h); box.appendChild(ul); }
+    });
+    if (!pages.length) return;
+    render();
+    var top = toc.closest(".section") || toc;  // above the first chapter
+    top.parentNode.insertBefore(box, top);
+  }
+
   function init() {
     markMain();
     summary();
+    studyPlan();
     tidyChrome();
     scrollEdge();
     toolbar();
