@@ -116,6 +116,12 @@
     // The exercise must not scroll the book page: Khan Academy focuses the
     // hint and answer boxes, and focus/scrollIntoView inside an iframe moves
     // the parent page (the box seemed to jump up after a wrong answer).
+    // The exercise never scrolls inside its own frame either: the frame is
+    // as tall as its content, so a scroll there only hides the top (the
+    // score line went out of view after a few questions). Undo it at once.
+    if (W) W.addEventListener("scroll", function () {
+      if (W.pageYOffset || W.pageXOffset) { W.scrollTo(0, 0); refit(); }
+    });
     try {
       W.Element.prototype.scrollIntoView = function () {};
       var focus = W.HTMLElement.prototype.focus;
@@ -130,14 +136,22 @@
    * enough: JSAV exercises clip a fixed-width canvas (min-width ~810px), so
    * the right edge of the widest element counts too.
    */
-  function contentWidth(d) {
+  function contentWidth(d, fresh) {
     var need = d.documentElement.scrollWidth;
     var els = d.body.getElementsByTagName("*");
     var sx = d.defaultView.pageXOffset || 0;
     for (var i = 0; i < els.length; i++) {
       var e = els[i];
       if (!e.offsetWidth || e.offsetLeft < -1000) continue;  // hidden or parked off-screen (-9999px inputs)
-      var r = e.getBoundingClientRect().right + sx;
+      var rect = e.getBoundingClientRect();
+      var r = rect.right + sx;
+      // A box that scrolls by itself (a JSAV tree wider than its canvas) needs room for all of it.
+      // Counted again only when its overflow changes, so a box with a fixed width cannot widen the frame forever.
+      var ov = e.scrollWidth - e.clientWidth;
+      if (ov > 1 && (fresh || e.__rdOver !== ov) && /auto|scroll/.test(d.defaultView.getComputedStyle(e).overflowX)) {
+        e.__rdOver = ov;
+        r = Math.max(r, d.documentElement.clientWidth + ov);
+      }
       if (r > need) need = r;
     }
     return Math.ceil(need);
@@ -186,6 +200,7 @@
 
       if (el.tagName === "IFRAME") {
         if (el.dataset.rdH === undefined) el.dataset.rdH = el.style.height || "";
+        el.setAttribute("scrolling", "no");   // no scrollbar inside the exercise (Safari honours it)
         var sizer = wrapOf(el, "rd-sizer");
         var wrap = wrapOf(sizer, "rd-fit-wrap");
         var avail = wrap.clientWidth;
@@ -205,7 +220,7 @@
             var w = Math.floor(avail / s);
             // The iframe's own layout catches up with a new width later, so
             // count only how far the content sticks out of its current view.
-            var over = contentWidth(d) - d.documentElement.clientWidth;
+            var over = contentWidth(d, true) - d.documentElement.clientWidth;
             nat = w + Math.max(0, over);
             el.style.width = nat + "px";
             el.dataset.rdNat = nat;
@@ -216,6 +231,10 @@
           var more = contentWidth(d) - d.documentElement.clientWidth;
           if (more > 2) { nat += more; el.dataset.rdNat = nat; el.style.width = nat + "px"; }
           h = contentHeight(d);
+          // Content that still overflows the frame (a margin the measurement
+          // missed) must never make it scrollable: take the overflow too.
+          var de = d.documentElement;
+          if (de.scrollHeight > de.clientHeight + 1) h = Math.max(h, de.scrollHeight);
           if (h > 40) { if (Math.abs(h - el.offsetHeight) > 2) el.style.height = h + "px"; }
           else h = el.offsetHeight;
         } else {
