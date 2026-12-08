@@ -4,7 +4,7 @@ A reading-mode reverse proxy for the TDDD86 book on OpenDSA (www.ida.liu.se). It
 
 ## Layout
 - `reader_proxy.py`: the whole server, Python standard library only (no dependencies). Settings are environment variables, listed at the top of the file.
-- `static/`: the theme (`reader.css`, `reader.js`), the login page and the PWA manifest/icons, served under `/__reader/`.
+- `static/`: the theme (`reader.css`, `reader.js`, `frame.css` for exercise iframes), the login page, the PWA manifest/icons and `summaries.md` (the reader's own Swedish summary of every book page, shown under the exercises), served under `/__reader/`.
 - `Dockerfile` + `compose.yaml`: how it runs on the home server (port 8086, `./data` mounted at `/data`).
 - `start.bat`: run it locally on Windows.
 

@@ -105,10 +105,24 @@
     link.id = "rd-frame-css";
     link.rel = "stylesheet";
     link.href = FRAME_CSS;
-    link.onload = refit;
+    link.onload = function () { d.__rdFit = false; refit(); };  // widths change: measure again
     (d.head || d.documentElement).appendChild(link);
-    var RO = d.defaultView && d.defaultView.ResizeObserver;
-    if (RO) new RO(function () { refit(); }).observe(d.body);
+    var W = d.defaultView;
+    if (W && W.ResizeObserver) new W.ResizeObserver(function () { refit(); }).observe(d.body);
+    // Content that shrinks (a hint closed, the next question) does not always
+    // resize <body>: watch the DOM too.
+    if (W && W.MutationObserver) new W.MutationObserver(function () { refit(); })
+      .observe(d.body, { childList: true, subtree: true, characterData: true });
+    // The exercise must not scroll the book page: Khan Academy focuses the
+    // hint and answer boxes, and focus/scrollIntoView inside an iframe moves
+    // the parent page (the box seemed to jump up after a wrong answer).
+    try {
+      W.Element.prototype.scrollIntoView = function () {};
+      var focus = W.HTMLElement.prototype.focus;
+      W.HTMLElement.prototype.focus = function (o) {
+        return focus.call(this, Object.assign({}, o, { preventScroll: true }));
+      };
+    } catch (e) {}
   }
 
   /**
@@ -130,14 +144,23 @@
   }
 
   /**
-   * Height of an iframe document's content. The iframe is collapsed for the
-   * measurement so content tied to the viewport height (height: 100%) cannot
-   * make it grow without end; it all happens before the next paint.
+   * Height of an iframe document's content. frame.css sets html/body to
+   * height: auto, so nothing is tied to the iframe's own height and it can be
+   * measured in place: the iframe is never collapsed (that re-laid out the
+   * whole exercise on every change, which made it stutter). Floats and
+   * absolutely placed boxes count through their bottom edge.
    */
-  function contentHeight(el, d) {
-    el.style.height = "0px";
-    // Khan Academy exercises keep <html> at a fixed small height: use the body too.
-    return Math.ceil(Math.max(d.documentElement.scrollHeight, d.body.scrollHeight));
+  function contentHeight(d) {
+    var sy = d.defaultView.pageYOffset || 0;
+    var need = d.documentElement.getBoundingClientRect().height;
+    var els = d.body.getElementsByTagName("*");
+    for (var i = 0; i < els.length; i++) {
+      var e = els[i];
+      if (!e.offsetHeight || e.offsetLeft < -1000) continue;
+      var b = e.getBoundingClientRect().bottom + sy;
+      if (b > need) need = b;
+    }
+    return Math.ceil(need);
   }
 
   /**
@@ -157,6 +180,7 @@
       var el = nodes[i];
       var outer = el.parentElement && el.parentElement.closest(FIT_SEL);
       if (outer || !state.on) { unfit(el); continue; }
+      if (!el.classList.contains("rd-fit")) keepLineHeights(el);
       el.classList.add("rd-fit");
       if (el.dataset.rdW === undefined) el.dataset.rdW = el.style.width || "";
 
@@ -171,14 +195,29 @@
         el.style.transform = "";
         if (d) {
           prepFrame(el, d);
-          var w = Math.floor(avail / s);
-          el.style.width = w + "px";
-          nat = Math.max(w, contentWidth(d));
-          if (nat > w) el.style.width = nat + "px";
-          var prevH = el.style.height;
-          h = contentHeight(el, d);
-          if (h > 40) el.style.height = h + "px";
-          else { el.style.height = prevH; h = el.offsetHeight; }
+          // The layout width is chosen once per document, column width and
+          // text size. Later changes inside the exercise (an answer, a hint)
+          // only change the height, so the box never jumps sideways.
+          var key = avail + "|" + s;
+          if (!d.__rdFit || el.dataset.rdKey !== key) {
+            d.__rdFit = true;
+            el.dataset.rdKey = key;
+            var w = Math.floor(avail / s);
+            // The iframe's own layout catches up with a new width later, so
+            // count only how far the content sticks out of its current view.
+            var over = contentWidth(d) - d.documentElement.clientWidth;
+            nat = w + Math.max(0, over);
+            el.style.width = nat + "px";
+            el.dataset.rdNat = nat;
+          }
+          nat = +el.dataset.rdNat;
+          // A JSAV canvas drawn after the first fit may need more room: grow
+          // (never shrink), so the exercise is zoomed out instead of clipped.
+          var more = contentWidth(d) - d.documentElement.clientWidth;
+          if (more > 2) { nat += more; el.dataset.rdNat = nat; el.style.width = nat + "px"; }
+          h = contentHeight(d);
+          if (h > 40) { if (Math.abs(h - el.offsetHeight) > 2) el.style.height = h + "px"; }
+          else h = el.offsetHeight;
         } else {
           nat = parseFloat(el.getAttribute("width")) || el.offsetWidth || DESIGN_W;
           if (/%$/.test(el.getAttribute("width") || "")) nat = DESIGN_W;
@@ -204,6 +243,33 @@
         el.style.zoom = String(Math.floor(Math.min(s, avail2 / nat2) * 1000) / 1000);
       }
     }
+  }
+
+  /**
+   * Slideshow message lines (.jsavoutput) have a fixed height made for an
+   * 800px line. In a narrow column the text wraps to more lines and the last
+   * ones disappeared under the picture: keep the height as a minimum and let
+   * reader.css make the line grow.
+   */
+  function keepLineHeights(el) {
+    var outs = el.querySelectorAll(".jsavoutput");
+    for (var i = 0; i < outs.length; i++) {
+      var o = outs[i];
+      if (o.style.getPropertyValue("--rd-line-h")) continue;
+      var hh = parseFloat(getComputedStyle(o).height);
+      if (hh) o.style.setProperty("--rd-line-h", hh + "px");
+    }
+  }
+
+  /**
+   * Run fn (text size, column width) without losing the reading position:
+   * the element under the top of the screen stays where it was.
+   */
+  function keepPlace(fn) {
+    var a = document.elementFromPoint(innerWidth / 2, Math.min(160, innerHeight / 3));
+    var top = a && a.getBoundingClientRect().top;
+    fn();
+    if (a && a.isConnected) scrollBy(0, a.getBoundingClientRect().top - top);
   }
 
   var fitTimer;
@@ -347,7 +413,7 @@
       if (i < 0) i = 2;
       i = Math.max(0, Math.min(SCALES.length - 1, i + dir));
       state.scale = SCALES[i];
-      apply(); save(); fitBoxes();
+      keepPlace(function () { apply(); save(); fitBoxes(); });
     }
 
     btn('<span class="rd-a rd-a-sm">A</span>', "Mindre text och rutor", function () { setScale(-1); });
@@ -363,7 +429,7 @@
       "Bred spalt", function () {
         state.wide = !state.wide;
         wideBtn.setAttribute("aria-pressed", String(!!state.wide));
-        apply(); save(); fitBoxes();
+        keepPlace(function () { apply(); save(); fitBoxes(); });
       }, "rd-hide-phone");
     wideBtn.setAttribute("aria-pressed", String(!!state.wide));
     var origBtn = btn('<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 9h16" stroke="currentColor" stroke-width="1.8"/></svg>',
@@ -492,8 +558,47 @@
     });
   }
 
+  /** Escape text and turn **bold** and `code` into HTML. */
+  function inline(t) {
+    return t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+      .replace(/`([^`]+)`/g, "<code>$1</code>");
+  }
+
+  /**
+   * The reader's own summary of this page (static/summaries.md), shown at
+   * the end of the page, under the exercises. Each page is a "## Page.html"
+   * section of plain lines and "- " bullets.
+   */
+  function summary() {
+    var page = location.pathname.split("/").pop();
+    var main = document.querySelector(".rd-main");
+    if (!main || !/^[\w-]+\.html$/.test(page)) return;
+    fetch("/__reader/summaries.md").then(function (r) { return r.ok ? r.text() : ""; }).then(function (md) {
+      var part = md.split(/\n## /).slice(1).filter(function (p) { return p.split(/\s/)[0] === page; })[0];
+      if (!part) return;
+      var html = "", list = false;
+      part.split("\n").slice(1).forEach(function (line) {
+        line = line.trim();
+        var item = /^- /.test(line);
+        if (list && !item) { html += "</ul>"; list = false; }
+        if (item) { if (!list) { html += "<ul>"; list = true; } html += "<li>" + inline(line.slice(2)) + "</li>"; }
+        else if (line) html += "<p>" + inline(line) + "</p>";
+      });
+      if (list) html += "</ul>";
+      var sec = document.createElement("div");  // not <section>: the page-frame rules reset sections
+      sec.className = "rd-summary";
+      sec.setAttribute("role", "region");
+      sec.setAttribute("aria-labelledby", "rd-summary-h");
+      sec.innerHTML = '<h2 id="rd-summary-h">Sammanfattning</h2>' + html +
+        '<p class="rd-summary-note">Egen sammanfattning för repetition, inte en del av OpenDSA.</p>';
+      main.appendChild(sec);
+    }).catch(function () {});
+  }
+
   function init() {
     markMain();
+    summary();
     tidyChrome();
     scrollEdge();
     toolbar();

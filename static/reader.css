@@ -220,6 +220,23 @@ html.rd-on :is(.topic-title, .admonition-title, .sidebar-title) {
   margin: 0 0 .45rem !important; background: none !important; border: 0 !important; padding: 0 !important;
 }
 
+/* ---------- The reader's own page summary (summaries.md), under the exercises ---------- */
+.rd-summary { display: none; }
+html.rd-on .rd-summary {
+  display: block; background: var(--rd-surface) !important; border-radius: 16px !important;
+  padding: 1.1rem 1.25rem !important; margin: 2.4em 0 1.6em !important;
+}
+html.rd-on .rd-summary h2 {
+  font-family: var(--rd-ui) !important; font-size: .82em !important; font-weight: 600 !important;
+  color: var(--rd-accent) !important; letter-spacing: 0; margin: 0 0 .45rem !important; padding: 0 !important; border: 0 !important;
+}
+html.rd-on .rd-summary ul { margin: 0 !important; padding-left: 1.1em !important; }
+html.rd-on .rd-summary li { margin: .35em 0 !important; }
+html.rd-on .rd-summary p { margin: .4em 0 !important; }
+html.rd-on .rd-summary .rd-summary-note {
+  font-family: var(--rd-ui); font-size: .78em; color: var(--rd-muted); margin: .9rem 0 0 !important;
+}
+
 /* ---------- Tables: scroll inside themselves, never the page ---------- */
 html.rd-on .rd-main table {
   display: block; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch;
@@ -255,6 +272,9 @@ html.rd-on :is(.avcontainer, .jsavcontainer, .ssAV).rd-fit {
   line-height: 1.4 !important; padding: .5rem !important; margin: 1.6em 0 !important;
 }
 html.rd-on .rd-fit .jsavoutput { width: auto !important; max-width: 100% !important; }  /* fixed 800px line */
+/* Message lines keep their height as a minimum (set by reader.js) but grow with
+   wrapped text, so no line ends up under the picture in a narrow column. */
+html.rd-on .rd-fit .jsavoutput { height: auto !important; min-height: var(--rd-line-h, 0) !important; }
 html.rd-on .rd-fit .jsavcontrols > span { margin: 10px 6px !important; }  /* 40px gaps wrap on a phone */
 html.rd-on .rd-fit :is(p, li, span, div) { font-family: inherit !important; color: inherit; line-height: inherit !important; }
 html.rd-on .rd-fit button, html.rd-on .rd-main button:not(.rd-btn) { font-family: var(--rd-ui) !important; }
@@ -379,6 +399,7 @@ html.rd-on .rd-fit {
   --ap-red: #ffd5d3;     --ap-red-strong: #ff3b30;
   --ap-green: #cdf3d8;   --ap-green-line: #34c759;
   --ap-text: #1d1d1f;
+  --rd-code-bg: #f2f2f7;   /* inline code in a (light) slideshow: light chip, dark text */
 }
 html.rd-on .rd-fit :is(.jsavhighlight, .jsavhighlight .jsavvalue, mark, .hll, .highlighted,
   .jsav-pair-values.jsav-pair-values-highlight) {

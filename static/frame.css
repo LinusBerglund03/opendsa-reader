@@ -8,6 +8,9 @@
    laid out for a fixed width) must show up in scrollWidth so reader.js can
    zoom the whole exercise out instead of cutting it off. */
 html.rd-frame, html.rd-frame body { min-width: 0 !important; }
+/* Height follows the content, not the iframe, so reader.js can measure it in
+   place (see contentHeight). */
+html.rd-frame, html.rd-frame body, html.rd-frame #outer-wrapper { height: auto !important; min-height: 0 !important; }
 html.rd-frame :is(#outer-wrapper, #page-container, #page-container-inner, #container,
   .exercises-content, .exercises-card, .current-card-container,
   .current-card-container-inner, .current-card-contents,
@@ -19,6 +22,15 @@ html.rd-frame :is(#outer-wrapper, #page-container, #page-container-inner, #conta
 }
 html.rd-frame :is(input[type="text"], textarea, select) { max-width: 100%; box-sizing: border-box; }
 html.rd-frame img { max-width: 100%; height: auto; }
+/* Header: "Practicing", the exercise name and "Current score" are absolutely
+   placed for 950px (score at left: 610px) and overlap in a narrow column.
+   Let them flow on one line and wrap when there is no room. */
+html.rd-frame .exercises-header {
+  display: flex !important; flex-wrap: wrap; align-items: baseline; gap: 4px 10px;
+  height: auto !important; padding: 14px 16px !important; box-sizing: border-box;
+}
+html.rd-frame .exercises-header > span { position: static !important; margin: 0 !important; }
+html.rd-frame #points-area { margin-left: auto !important; }
 
 /* Highlights: the same Apple system colours as slideshows (see reader.css,
    "Highlights in slideshows and exercises"). Keep the two lists in step. */
@@ -41,15 +53,15 @@ html.rd-frame .jsavcodeline.jsavhighlight {
   box-shadow: inset 3px 0 0 #007aff; border-radius: 3px;
 }
 
-/* Narrow columns (iPhone, iPad portrait): the answer box goes under the task. */
-@media (max-width: 760px) {
-  html.rd-frame :is(#answer_area_wrap, #answer_area, #answercontent, .hint-box) {
-    float: none !important;
-    position: static !important;
-    width: auto !important;
-    max-width: 100% !important;
-    margin: 1rem 0 0 !important;
-  }
-  html.rd-frame #answer_area_wrap { padding: 0 12px 12px !important; box-sizing: border-box; }
-  html.rd-frame .answer-buttons { width: auto !important; }
+/* The answer box always goes under the task, at every width. Switching it
+   between "right of the task" and "under it" at a breakpoint made the box
+   jump between layouts whenever the exercise changed size. */
+html.rd-frame :is(#answer_area_wrap, #answer_area, #answercontent, .hint-box) {
+  float: none !important;
+  position: static !important;
+  width: auto !important;
+  max-width: 100% !important;
+  margin: 1rem 0 0 !important;
 }
+html.rd-frame #answer_area_wrap { padding: 0 12px 12px !important; box-sizing: border-box; }
+html.rd-frame .answer-buttons { width: auto !important; }
