@@ -597,74 +597,69 @@
   }
 
   /**
-   * Study plan before the exam, at the top of the contents page: one row per
-   * book section, grouped by day. Ticks are kept in localStorage; a row's
-   * title scrolls to that section in the table of contents below.
+   * Study plan before the exam, at the top of the contents page, laid out
+   * like a chapter of the table of contents: one row per block of sections.
+   * A row gets the same checkmark as a finished section once every section
+   * in it is finished in OpenDSA, and tapping it jumps to that chapter.
    */
   var PLAN = [
-    ["Ons 9/12", ["BinaryTreeIntro", "BinaryTree", "RecursiveDS", "BinaryTreeFullThm", "BinaryTreeTraversal",
+    ["6.1–6.13", ["BinaryTreeIntro", "BinaryTree", "RecursiveDS", "BinaryTreeFullThm", "BinaryTreeTraversal",
       "WritingTraversals", "BinaryTreeImpl", "Composite", "BinaryTreeNodeSpace", "BST", "BSTDict",
-      "CompleteTree", "Heaps", "SequentialRep"]],
-    ["Tor 10/12", ["BalancedTree", "AVL", "Splay", "HashIntro", "HashFunc", "HashFuncExamp", "OpenHash",
-      "BucketHash", "HashCSimple", "HashCImproved", "HashAnal", "HashDel", "HashSumm"]],
-    ["Fre 11/12", ["GraphIntro", "GraphImpl", "GraphTraversal", "GraphTopsort", "GraphShortest",
-      "InsertionSort", "BubbleSort", "SelectionSort", "Mergesort", "MergesortImpl", "Quicksort", "Heapsort"]]
+      "CompleteTree", "Heaps"]],
+    ["8.3", ["SequentialRep"]],
+    ["7.1–7.3", ["BalancedTree", "AVL", "Splay"]],
+    ["10.1–10.10", ["HashIntro", "HashFunc", "HashFuncExamp", "OpenHash", "BucketHash", "HashCSimple",
+      "HashCImproved", "HashAnal", "HashDel", "HashSumm"]],
+    ["13.1–13.5", ["GraphIntro", "GraphImpl", "GraphTraversal", "GraphTopsort", "GraphShortest"]],
+    ["11.3–11.12", ["InsertionSort", "BubbleSort", "SelectionSort", "Mergesort", "MergesortImpl",
+      "Quicksort", "Heapsort"], "kärnsorteringarna"]
   ];
   function studyPlan() {
     var main = document.querySelector(".rd-main");
     var toc = main && main.querySelector(".toctree-wrapper");
     if (!toc || location.pathname.split("/").pop() !== "index.html") return;
-    var PK = "rd-plan", done = {};
-    try { done = JSON.parse(localStorage.getItem(PK)) || {}; } catch (e) {}
-    var box = document.createElement("div");  // not <section>: the page-frame rules reset sections
-    box.className = "rd-plan";
-    box.setAttribute("role", "region");
-    box.setAttribute("aria-labelledby", "rd-plan-h");
-    box.innerHTML = '<div class="rd-plan-head"><h2 id="rd-plan-h">Före tentan</h2><span class="rd-plan-count"></span></div>';
-    var count = box.querySelector(".rd-plan-count"), pages = [];
-    function render() {
-      var n = pages.filter(function (p) { return done[p]; }).length;
-      count.textContent = n + " av " + pages.length + " klara";
-    }
-    PLAN.forEach(function (day) {
-      var h = document.createElement("h3");
-      h.textContent = day[0];
-      var ul = document.createElement("ul");
-      day[1].forEach(function (page) {
-        var link = main.querySelector(".toctree-wrapper a[href=\"" + page + ".html\"]");
-        if (!link) return;
-        pages.push(page);
-        var li = document.createElement("li");
-        var cb = document.createElement("input");
-        cb.type = "checkbox";
-        cb.checked = !!done[page];
-        li.classList.toggle("rd-plan-done", cb.checked);
-        var a = document.createElement("a");
-        a.href = "#";
-        a.textContent = link.textContent.replace(/^(\d+\.\d+)\.\s*/, "$1  ");
-        cb.setAttribute("aria-label", "Klar: " + a.textContent);
-        cb.addEventListener("change", function () {
-          if (cb.checked) done[page] = true; else delete done[page];
-          li.classList.toggle("rd-plan-done", cb.checked);
-          try { localStorage.setItem(PK, JSON.stringify(done)); } catch (e) {}
-          render();
+    var box = document.createElement("div");
+    box.className = "section rd-plan";
+    box.innerHTML = '<h2>Före tentan</h2><div class="toctree-wrapper"><ul></ul></div>';
+    var ul = box.querySelector("ul"), rows = [];
+    PLAN.forEach(function (item) {
+      var rowsInToc = item[1].map(function (page) {
+        var a = main.querySelector('.toctree-wrapper a[href="' + page + '.html"]');
+        return a && a.closest("li");
+      }).filter(Boolean);
+      if (!rowsInToc.length) return;
+      var chapter = rowsInToc[0].closest(".section");
+      var h = chapter && chapter.querySelector("h1, h2");
+      // "Chapter 6 Binary Trees¶" -> "Binary Trees"; a single section keeps its own title.
+      var name = rowsInToc.length === 1 ? rowsInToc[0].textContent.replace(/^[\d.]+\s*/, "")
+        : (h ? h.textContent.replace(/¶/g, "").replace(/^\s*Chapter\s+\d+\s*/, "").trim() : "");
+      if (item[2]) name += " (" + item[2] + ")";
+      var li = document.createElement("li");
+      var a = document.createElement("a");
+      a.href = "#";
+      a.textContent = item[0] + " " + name;
+      a.addEventListener("click", function (e) {
+        e.preventDefault();
+        (rowsInToc.length === 1 ? rowsInToc[0] : h || rowsInToc[0]).scrollIntoView({ block: "start" });
+        rowsInToc.forEach(function (r) {
+          r.classList.remove("rd-plan-hit");
+          void r.offsetWidth;  // restart the flash
+          r.classList.add("rd-plan-hit");
         });
-        a.addEventListener("click", function (e) {
-          e.preventDefault();
-          var row = link.closest("li") || link;
-          row.scrollIntoView({ block: "center" });  // instant: the list is long, and the flash shows where you landed
-          row.classList.remove("rd-plan-hit");
-          void row.offsetWidth;  // restart the highlight
-          row.classList.add("rd-plan-hit");
-        });
-        li.appendChild(cb);
-        li.appendChild(a);
-        ul.appendChild(li);
       });
-      if (ul.children.length) { box.appendChild(h); box.appendChild(ul); }
+      li.appendChild(a);
+      ul.appendChild(li);
+      rows.push([li, rowsInToc]);
     });
-    if (!pages.length) return;
-    render();
+    if (!rows.length) return;
+    function update() {
+      rows.forEach(function (r) {
+        r[0].classList.toggle("rd-check", r[1].every(function (x) { return /check_mark/.test(x.getAttribute("style") || ""); }));
+      });
+    }
+    update();
+    // OpenDSA sets the checkmarks after loading the progress: follow it.
+    if (window.MutationObserver) new MutationObserver(update).observe(main, { attributes: true, attributeFilter: ["style"], subtree: true });
     var top = toc.closest(".section") || toc;  // above the first chapter
     top.parentNode.insertBefore(box, top);
   }

@@ -1,7 +1,7 @@
 # Changelog
 
 ## Unreleased
-- The contents page starts with "Före tentan", a checklist of the sections to read before the exam (Wed 9/12 to Fri 11/12), one row per section. Tick a row when you are done (the ticks are saved on the device). Tap a title to jump to that section in the table of contents, where it flashes once.
+- The contents page starts with "Före tentan", a list like the chapters below it with one row per block to read before the exam (6.1–6.13, 8.3, 7.1–7.3, 10.1–10.10, 13.1–13.5 and the core sorts in chapter 11). A row gets the same green checkmark as a section once every section in it is finished, and tapping it jumps to that chapter.
 - Every page of the book ends with a summary in Swedish, under the exercises: the reader's own short summary of the section for revision, with the book's English terms in brackets. All summaries are also in `static/summaries.md`, which can be read on its own.
 - Fixed: on iPad, exercises jumped around when you answered, got a wrong answer or opened hints. They changed width, zoom and position, and the answer box moved between the side and the bottom. Now the width is chosen once and only the height follows the content. The answer box is always under the task, and the "Current score" text no longer overlaps the exercise name.
 - Fixed: the page could jump after a wrong answer or a hint, because the exercise moved the focus. It no longer scrolls the book page.
