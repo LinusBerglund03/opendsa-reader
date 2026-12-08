@@ -11,6 +11,8 @@ html.rd-frame, html.rd-frame body { min-width: 0 !important; }
 /* Height follows the content, not the iframe, so reader.js can measure it in
    place (see contentHeight). */
 html.rd-frame, html.rd-frame body, html.rd-frame #outer-wrapper { height: auto !important; min-height: 0 !important; }
+/* The frame is always as tall as its content: it never shows its own scrollbar. */
+html.rd-frame { overflow: hidden !important; }
 html.rd-frame :is(#outer-wrapper, #page-container, #page-container-inner, #container,
   .exercises-content, .exercises-card, .current-card-container,
   .current-card-container-inner, .current-card-contents,

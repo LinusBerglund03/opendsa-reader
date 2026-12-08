@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Fixed: in a long exercise (several questions in a row) the form could scroll inside its own box, so the score line at the top went out of view. The exercise box is now always as tall as its content and never scrolls by itself; only the page scrolls.
 - Every page of the book ends with a summary in Swedish, under the exercises: the reader's own short summary of the section for revision, with the book's English terms in brackets. All summaries are also in `static/summaries.md`, which can be read on its own.
 - Fixed: on iPad, exercises jumped around when you answered, got a wrong answer or opened hints. They changed width, zoom and position, and the answer box moved between the side and the bottom. Now the width is chosen once and only the height follows the content. The answer box is always under the task, and the "Current score" text no longer overlaps the exercise name.
 - Fixed: the page could jump after a wrong answer or a hint, because the exercise moved the focus. It no longer scrolls the book page.

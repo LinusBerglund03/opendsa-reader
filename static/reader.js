@@ -116,6 +116,12 @@
     // The exercise must not scroll the book page: Khan Academy focuses the
     // hint and answer boxes, and focus/scrollIntoView inside an iframe moves
     // the parent page (the box seemed to jump up after a wrong answer).
+    // The exercise never scrolls inside its own frame either: the frame is
+    // as tall as its content, so a scroll there only hides the top (the
+    // score line went out of view after a few questions). Undo it at once.
+    if (W) W.addEventListener("scroll", function () {
+      if (W.pageYOffset || W.pageXOffset) { W.scrollTo(0, 0); refit(); }
+    });
     try {
       W.Element.prototype.scrollIntoView = function () {};
       var focus = W.HTMLElement.prototype.focus;
@@ -186,6 +192,7 @@
 
       if (el.tagName === "IFRAME") {
         if (el.dataset.rdH === undefined) el.dataset.rdH = el.style.height || "";
+        el.setAttribute("scrolling", "no");   // no scrollbar inside the exercise (Safari honours it)
         var sizer = wrapOf(el, "rd-sizer");
         var wrap = wrapOf(sizer, "rd-fit-wrap");
         var avail = wrap.clientWidth;
@@ -216,6 +223,10 @@
           var more = contentWidth(d) - d.documentElement.clientWidth;
           if (more > 2) { nat += more; el.dataset.rdNat = nat; el.style.width = nat + "px"; }
           h = contentHeight(d);
+          // Content that still overflows the frame (a margin the measurement
+          // missed) must never make it scrollable: take the overflow too.
+          var de = d.documentElement;
+          if (de.scrollHeight > de.clientHeight + 1) h = Math.max(h, de.scrollHeight);
           if (h > 40) { if (Math.abs(h - el.offsetHeight) > 2) el.style.height = h + "px"; }
           else h = el.offsetHeight;
         } else {
