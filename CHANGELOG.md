@@ -2,6 +2,8 @@
 
 ## Unreleased
 - The contents page starts with "Före tentan", a list like the chapters below it with one row per block to read before the exam (6.1–6.13, 8.3, 7.1–7.3, 10.1–10.10, 13.1–13.5 and the core sorts in chapter 11). A row gets the same green checkmark as a section once every section in it is finished, and tapping it jumps to that chapter.
+- Fixed: a tree in an exercise (such as the practice questions in 6.2) could be pushed to the right and scroll sideways inside its box, with white space on both sides. Trees are now centred and shown whole, at full size where they fit. An empty scrollbar along the exercise's edge is gone too.
+- Fixed: in a long exercise (several questions in a row) the form could scroll inside its own box, so the score line at the top went out of view. The exercise box is now always as tall as its content and never scrolls by itself; only the page scrolls.
 - Every page of the book ends with a summary in Swedish, under the exercises: the reader's own short summary of the section for revision, with the book's English terms in brackets. All summaries are also in `static/summaries.md`, which can be read on its own.
 - Fixed: on iPad, exercises jumped around when you answered, got a wrong answer or opened hints. They changed width, zoom and position, and the answer box moved between the side and the bottom. Now the width is chosen once and only the height follows the content. The answer box is always under the task, and the "Current score" text no longer overlaps the exercise name.
 - Fixed: the page could jump after a wrong answer or a hint, because the exercise moved the focus. It no longer scrolls the book page.
