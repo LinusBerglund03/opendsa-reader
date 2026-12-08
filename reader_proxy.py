@@ -327,7 +327,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             return self.send_bytes(404, b"not found", "text/plain")
         ctype = {".css": "text/css", ".js": "application/javascript",
                  ".html": "text/html", ".png": "image/png",
-                 ".json": "application/manifest+json"}.get(file.suffix, "application/octet-stream")
+                 ".json": "application/manifest+json", ".md": "text/markdown"}.get(file.suffix, "application/octet-stream")
         if ctype.startswith("text/") or ctype.endswith(("javascript", "json")):
             ctype += "; charset=utf-8"
         self.send_bytes(200, file.read_bytes(), ctype)

@@ -1,6 +1,12 @@
 # Changelog
 
 ## Unreleased
+- Every page of the book ends with a summary in Swedish, under the exercises: the reader's own short summary of the section for revision, with the book's English terms in brackets. All summaries are also in `static/summaries.md`, which can be read on its own.
+- Fixed: on iPad, exercises jumped around when you answered, got a wrong answer or opened hints. They changed width, zoom and position, and the answer box moved between the side and the bottom. Now the width is chosen once and only the height follows the content. The answer box is always under the task, and the "Current score" text no longer overlaps the exercise name.
+- Fixed: the page could jump after a wrong answer or a hint, because the exercise moved the focus. It no longer scrolls the book page.
+- Changing the text size or the column width keeps your place on the page instead of jumping to another part of it.
+- Fixed: inline code in slideshows (such as `binarySearch`) showed as a black block in dark mode.
+- Fixed: in the narrow column, the last lines of a slideshow's text could disappear under the picture. The text box now grows with the text.
 - README: friends download the app from GitHub (Download ZIP or git clone) and update with git pull, instead of getting a zip file. A new section lets them paste one prompt into Claude Code, and step-by-step instructions for AI assistants say how to install and start the app, that the user always logs in themselves, and which files must never be touched.
 - The login page shows Mac shortcuts on a Mac (⌘⇧B for the favourites bar, ⌥⌘I and ⌘R for the developer tools) and explains how to turn on Safari's developer tools. The README has step-by-step Mac instructions (Terminal, Python, unzip and start) and help for "command not found" and a busy port.
 - README: a new section for friends who get the app as a zip file, on their own computer or on a server. It is written so it can also be handed to an AI assistant. The login steps and toolbar description match the new login page and icons.

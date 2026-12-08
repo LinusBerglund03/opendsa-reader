@@ -95,6 +95,9 @@ Appen blockerar OpenDSA:s utloggning, så att sessionen inte avslutas av misstag
 - **Python hittas inte (Mac):** skriv `python3`, inte `python`. Säger Terminal `command not found`, kör `xcode-select --install` eller installera Python från python.org.
 - **"Address already in use":** appen körs redan i ett annat fönster, eller något annat använder port 8086. Stäng det andra fönstret, eller starta med en annan port: `PORT=8087 python3 reader_proxy.py` (Mac) eller `$env:PORT="8087"; python reader_proxy.py` (Windows).
 
+## Sammanfattningar
+Längst ner på varje sida, under övningarna, visar läsläget en egen sammanfattning av avsnittet för repetition. Alla sammanfattningar finns i [`static/summaries.md`](static/summaries.md), som också går att läsa direkt, till exempel inför tentan. De är skrivna på svenska med bokens engelska begrepp inom parentes och är inte en del av OpenDSA.
+
 ## Verktygsfält
 - **A A**: mindre eller större text (bildspel och övningar följer med).
 - **Halv cirkel**: byt tema (mörk, sepia, ljus).
