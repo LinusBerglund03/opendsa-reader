@@ -136,14 +136,22 @@
    * enough: JSAV exercises clip a fixed-width canvas (min-width ~810px), so
    * the right edge of the widest element counts too.
    */
-  function contentWidth(d) {
+  function contentWidth(d, fresh) {
     var need = d.documentElement.scrollWidth;
     var els = d.body.getElementsByTagName("*");
     var sx = d.defaultView.pageXOffset || 0;
     for (var i = 0; i < els.length; i++) {
       var e = els[i];
       if (!e.offsetWidth || e.offsetLeft < -1000) continue;  // hidden or parked off-screen (-9999px inputs)
-      var r = e.getBoundingClientRect().right + sx;
+      var rect = e.getBoundingClientRect();
+      var r = rect.right + sx;
+      // A box that scrolls by itself (a JSAV tree wider than its canvas) needs room for all of it.
+      // Counted again only when its overflow changes, so a box with a fixed width cannot widen the frame forever.
+      var ov = e.scrollWidth - e.clientWidth;
+      if (ov > 1 && (fresh || e.__rdOver !== ov) && /auto|scroll/.test(d.defaultView.getComputedStyle(e).overflowX)) {
+        e.__rdOver = ov;
+        r = Math.max(r, d.documentElement.clientWidth + ov);
+      }
       if (r > need) need = r;
     }
     return Math.ceil(need);
@@ -212,7 +220,7 @@
             var w = Math.floor(avail / s);
             // The iframe's own layout catches up with a new width later, so
             // count only how far the content sticks out of its current view.
-            var over = contentWidth(d) - d.documentElement.clientWidth;
+            var over = contentWidth(d, true) - d.documentElement.clientWidth;
             nat = w + Math.max(0, over);
             el.style.width = nat + "px";
             el.dataset.rdNat = nat;
