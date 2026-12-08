@@ -615,9 +615,78 @@
     }).catch(function () {});
   }
 
+  /**
+   * Study plan before the exam, at the top of the contents page, laid out
+   * like a chapter of the table of contents: one row per block of sections.
+   * A row gets the same checkmark as a finished section once every section
+   * in it is finished in OpenDSA, and tapping it jumps to that chapter.
+   */
+  var PLAN = [
+    ["6.1–6.13", ["BinaryTreeIntro", "BinaryTree", "RecursiveDS", "BinaryTreeFullThm", "BinaryTreeTraversal",
+      "WritingTraversals", "BinaryTreeImpl", "Composite", "BinaryTreeNodeSpace", "BST", "BSTDict",
+      "CompleteTree", "Heaps"]],
+    ["8.3", ["SequentialRep"]],
+    ["7.1–7.3", ["BalancedTree", "AVL", "Splay"]],
+    ["10.1–10.10", ["HashIntro", "HashFunc", "HashFuncExamp", "OpenHash", "BucketHash", "HashCSimple",
+      "HashCImproved", "HashAnal", "HashDel", "HashSumm"]],
+    ["13.1–13.5", ["GraphIntro", "GraphImpl", "GraphTraversal", "GraphTopsort", "GraphShortest"]],
+    ["11.3–11.12", ["InsertionSort", "BubbleSort", "SelectionSort", "Mergesort", "MergesortImpl",
+      "Quicksort", "Heapsort"], "kärnsorteringarna"]
+  ];
+  function studyPlan() {
+    var main = document.querySelector(".rd-main");
+    var toc = main && main.querySelector(".toctree-wrapper");
+    if (!toc || location.pathname.split("/").pop() !== "index.html") return;
+    var box = document.createElement("div");
+    box.className = "section rd-plan";
+    box.innerHTML = '<h2>Före tentan</h2><div class="toctree-wrapper"><ul></ul></div>';
+    var ul = box.querySelector("ul"), rows = [];
+    PLAN.forEach(function (item) {
+      var rowsInToc = item[1].map(function (page) {
+        var a = main.querySelector('.toctree-wrapper a[href="' + page + '.html"]');
+        return a && a.closest("li");
+      }).filter(Boolean);
+      if (!rowsInToc.length) return;
+      var chapter = rowsInToc[0].closest(".section");
+      var h = chapter && chapter.querySelector("h1, h2");
+      // "Chapter 6 Binary Trees¶" -> "Binary Trees"; a single section keeps its own title.
+      var name = rowsInToc.length === 1 ? rowsInToc[0].textContent.replace(/^[\d.]+\s*/, "")
+        : (h ? h.textContent.replace(/¶/g, "").replace(/^\s*Chapter\s+\d+\s*/, "").trim() : "");
+      if (item[2]) name += " (" + item[2] + ")";
+      var li = document.createElement("li");
+      var a = document.createElement("a");
+      a.href = "#";
+      a.textContent = item[0] + " " + name;
+      a.addEventListener("click", function (e) {
+        e.preventDefault();
+        (rowsInToc.length === 1 ? rowsInToc[0] : h || rowsInToc[0]).scrollIntoView({ block: "start" });
+        rowsInToc.forEach(function (r) {
+          r.classList.remove("rd-plan-hit");
+          void r.offsetWidth;  // restart the flash
+          r.classList.add("rd-plan-hit");
+        });
+      });
+      li.appendChild(a);
+      ul.appendChild(li);
+      rows.push([li, rowsInToc]);
+    });
+    if (!rows.length) return;
+    function update() {
+      rows.forEach(function (r) {
+        r[0].classList.toggle("rd-check", r[1].every(function (x) { return /check_mark/.test(x.getAttribute("style") || ""); }));
+      });
+    }
+    update();
+    // OpenDSA sets the checkmarks after loading the progress: follow it.
+    if (window.MutationObserver) new MutationObserver(update).observe(main, { attributes: true, attributeFilter: ["style"], subtree: true });
+    var top = toc.closest(".section") || toc;  // above the first chapter
+    top.parentNode.insertBefore(box, top);
+  }
+
   function init() {
     markMain();
     summary();
+    studyPlan();
     tidyChrome();
     scrollEdge();
     toolbar();

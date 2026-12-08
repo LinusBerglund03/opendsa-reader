@@ -103,7 +103,7 @@ html.rd-on .rd-main .toctree-wrapper a {
 /* Progress: OpenDSA marks a finished module by setting an inline
    list-style-image (a green gif) on its row, which the rules above hide.
    Show our own checkmark in the left gutter instead, so titles stay in one column. */
-html.rd-on .rd-main .toctree-wrapper li[style*="check_mark"] > a::before {
+html.rd-on .rd-main .toctree-wrapper :is(li[style*="check_mark"], li.rd-check) > a::before {
   content: "\2713"; position: absolute; left: 0; width: 1.5em;
   color: #30d158; font-weight: 600;
 }
@@ -236,6 +236,16 @@ html.rd-on .rd-summary p { margin: .4em 0 !important; }
 html.rd-on .rd-summary .rd-summary-note {
   font-family: var(--rd-ui); font-size: .78em; color: var(--rd-muted); margin: .9rem 0 0 !important;
 }
+
+/* ---------- Study plan before the exam, top of the contents page ----------
+   Built from the table-of-contents markup, so it looks like a chapter. */
+.rd-plan { display: none; }
+html.rd-on .rd-main .rd-plan { display: block; }
+/* A jump from the plan lands below the top buttons. */
+html.rd-on .rd-main .section > :is(h1, h2), html.rd-on .rd-main .toctree-wrapper li { scroll-margin-top: 5.5rem; }
+/* The section a plan row jumps to flashes once in the table of contents. */
+html.rd-on .toctree-wrapper li.rd-plan-hit > a { animation: rd-hit 1.8s ease-out; border-radius: 6px; }
+@keyframes rd-hit { 0%, 30% { background: color-mix(in srgb, var(--rd-accent) 25%, transparent); } 100% { background: transparent; } }
 
 /* ---------- Tables: scroll inside themselves, never the page ---------- */
 html.rd-on .rd-main table {
