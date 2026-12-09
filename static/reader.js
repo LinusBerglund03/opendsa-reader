@@ -110,6 +110,24 @@
     ex.classList.toggle("rd-ex-score", !!txt);
   }
 
+  /** Put an exercise frame back at its top: the window and every box above the score line. */
+  function unscroll(d) {
+    var W = d.defaultView, moved = false;
+    if (W.pageYOffset || W.pageXOffset) { W.scrollTo(0, 0); moved = true; }
+    var se = d.scrollingElement || d.documentElement;
+    if (se.scrollTop) { se.scrollTop = 0; moved = true; }
+    if (d.body.scrollTop) { d.body.scrollTop = 0; moved = true; }
+    var top = d.querySelector(".exercises-header") || d.body.firstElementChild;
+    for (var e = top && top.parentElement; e && e !== d.body; e = e.parentElement) {
+      if (e.scrollTop) { e.scrollTop = 0; moved = true; }
+    }
+    // The boxes around the frame on the book page can be scrolled the same way.
+    for (var p = W.frameElement && W.frameElement.parentElement; p && p !== document.body; p = p.parentElement) {
+      if (p.scrollTop) { p.scrollTop = 0; moved = true; }
+    }
+    if (moved) refit();
+  }
+
   /** Same-origin document of an iframe once it has a body, else null. */
   function frameDoc(el) {
     try { var d = el.contentDocument; return d && d.body ? d : null; } catch (e) { return null; }
@@ -141,9 +159,16 @@
     // The exercise never scrolls inside its own frame either: the frame is
     // as tall as its content, so a scroll there only hides the top (the
     // score line went out of view after a few questions). Undo it at once.
-    if (W) W.addEventListener("scroll", function () {
-      if (W.pageYOffset || W.pageXOffset) { W.scrollTo(0, 0); refit(); }
-    });
+    // On iPad, Safari still scrolled the frame (or a clipped box in it) to the
+    // "Next question" button after a right answer, hiding the score line for
+    // the rest of the exercise. So undo any scroll after every scroll event
+    // (elements too, via capture), every focus change and every refit.
+    if (W) {
+      var undo = function () { unscroll(d); };
+      W.addEventListener("scroll", undo);
+      d.addEventListener("scroll", undo, true);
+      d.addEventListener("focusin", function () { setTimeout(undo, 0); setTimeout(undo, 350); }, true);
+    }
     try {
       W.Element.prototype.scrollIntoView = function () {};
       var focus = W.HTMLElement.prototype.focus;
@@ -233,6 +258,7 @@
         el.style.transform = "";
         if (d) {
           prepFrame(el, d);
+          unscroll(d);
           scoreBadge(el, d);
           // The layout width is chosen once per document, column width and
           // text size. Later changes inside the exercise (an answer, a hint)
@@ -739,6 +765,11 @@
     [600, 1500, 3500, 7000].forEach(function (t) { setTimeout(fitBoxes, t); });
     [300, 2000, 6000].forEach(function (t) { setTimeout(fixHighlights, t); });
     document.addEventListener("click", onTabClick, true);
+    // An exercise's boxes never scroll up or down by themselves (see unscroll).
+    document.addEventListener("scroll", function (e) {
+      var t = e.target;
+      if (t.classList && (t.classList.contains("rd-sizer") || t.classList.contains("rd-fit-wrap")) && t.scrollTop) t.scrollTop = 0;
+    }, true);
     // iOS Safari only shows :active press states when a touchstart listener exists.
     document.addEventListener("touchstart", function () {}, { passive: true });
 
