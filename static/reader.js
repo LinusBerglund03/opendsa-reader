@@ -514,6 +514,265 @@
     location.href = "/__reader/login.html?back=" + encodeURIComponent(location.pathname + location.search);
   }
 
+  /**
+   * Read aloud: the page's own text (not code, exercises, slideshows or the
+   * Swedish summary), one sentence at a time with the best English voice the
+   * device has. The sentence being read is marked and kept in view. Returns
+   * null when the browser has no speech synthesis.
+   */
+  function readAloud() {
+    var synth = window.speechSynthesis;
+    if (!synth || !window.SpeechSynthesisUtterance) return null;
+    var BLOCKS = "h1, h2, h3, h4, h5, h6, p, li, dt, dd, figcaption, caption";
+    var SKIP = ".rd-fit, .rd-fit-wrap, .rd-sizer, pre, .highlight, table, .rd-summary, .rd-plan, .toctree-wrapper, " +
+      ".rd-pill, nav, .related, .footer, iframe, button, .jsavcontainer, .avcontainer, .footnote, #rd-speak";
+    var INLINE_SKIP = ".MathJax, .MathJax_Preview, .MathJax_Display, mjx-container, .headerlink, .footnote-reference, sup, style";
+    var RATES = [0.8, 0.9, 1, 1.1, 1.25, 1.5];
+    var HL = window.CSS && CSS.highlights && window.Highlight;
+    var sents = null, idx = -1, playing = false, cur = null, voice = null, open = false, toolBtn = null;
+    var rate = RATES.indexOf(state.rate) >= 0 ? state.rate : 1;
+
+    // ---- voices: natural/premium English first, never the novelty voices ----
+    function score(v) {
+      var n = v.name, sc = 0;
+      if (!/^en/i.test(v.lang)) return -1e9;
+      if (/natural|neural|premium|enhanced|förbättrad/i.test(n)) sc += 50;
+      if (/online/i.test(n)) sc += 15;
+      if (/en[-_]US/i.test(v.lang)) sc += 10; else if (/en[-_]GB/i.test(v.lang)) sc += 8;
+      if (/Ava|Zoe|Evan|Nathan|Samantha|Jenny|Aria|Guy|Emma|Andrew|Brian|Sonia|Libby|Ryan|Serena|Daniel|Karen|Allison|Susan|Tom/i.test(n)) sc += 5;
+      if (/Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Wobble|Good News|Jester|Organ|Superstar|Trinoids|Whisper|Zarvox|Fred|Junior|Ralph|Kathy|Rocko|Shelley|Grandma|Grandpa|Eddy|Flo|Reed|Sandy/i.test(n)) sc -= 100;
+      return sc;
+    }
+    function english() {
+      return synth.getVoices().filter(function (v) { return score(v) > -1e8; })
+        .sort(function (a, b) { return score(b) - score(a) || a.name.localeCompare(b.name); });
+    }
+    function short(v) {
+      var n = v.name.replace(/^Microsoft\s+/, "").replace(/\s*Online \(Natural\)/i, " (Natural)").replace(/\s*-\s*English.*$/i, "");
+      var region = (v.lang.split(/[-_]/)[1] || "").toUpperCase();
+      return n + (region && n.indexOf(region) < 0 ? " · " + region : "");
+    }
+    function pickVoice() {
+      var list = english();
+      voice = list.filter(function (v) { return v.name === state.voice; })[0] || list[0] || null;
+      fillVoices(list);
+    }
+
+    // ---- text: blocks → sentences, each with a Range for marking ----
+    function cleanTex(t) {
+      return t.replace(/\\lfloor\b/g, " floor of ").replace(/\\lceil\b/g, " ceiling of ").replace(/\\r(floor|ceil)\b/g, " ")
+        .replace(/\\(neq|ne)\b/g, " not equal to ").replace(/\\lt\b|</g, " less than ").replace(/\\gt\b|>/g, " greater than ")
+        .replace(/\\(cdots|ldots|dots)\b/g, " and so on ")
+        .replace(/\\(le|leq)\b/g, " less than or equal to ").replace(/\\(ge|geq)\b/g, " greater than or equal to ")
+        .replace(/\\(cdot|times)\b/g, " times ").replace(/\\frac\s*\{([^}]*)\}\s*\{([^}]*)\}/g, "$1 over $2")
+        .replace(/\\(left|right)\b/g, "").replace(/\\[a-zA-Z]+/g, function (m) { return " " + m.slice(1) + " "; })
+        .replace(/\^/g, " to the power of ").replace(/[{}_$]/g, " ").replace(/\s+/g, " ");
+    }
+    function hidden(el) { return !el.getClientRects().length; }
+    function partsOf(block) {
+      var parts = [];
+      (function walk(n) {
+        for (var c = n.firstChild; c; c = c.nextSibling) {
+          if (c.nodeType === 3) { parts.push({ node: c, text: c.data }); continue; }
+          if (c.nodeType !== 1) continue;
+          if (c.tagName === "SCRIPT") { if (/math\/tex/.test(c.type)) parts.push({ text: " " + cleanTex(c.textContent) + " " }); continue; }
+          if (c.matches(INLINE_SKIP) || c.matches(BLOCKS) || c.matches(SKIP)) continue;
+          if (c.tagName !== "BR" && hidden(c)) continue;
+          walk(c);
+        }
+      })(block);
+      return parts;
+    }
+    function split(text) {
+      if (window.Intl && Intl.Segmenter) {
+        var out = [], it = new Intl.Segmenter("en", { granularity: "sentence" }).segment(text);
+        for (var seg of it) out.push({ start: seg.index, end: seg.index + seg.segment.length });
+        return out;
+      }
+      var res = [], re = /[^.!?]+(?:[.!?]+|$)/g, m;
+      while ((m = re.exec(text))) { res.push({ start: m.index, end: m.index + m[0].length }); if (!m[0]) break; }
+      return res;
+    }
+    function rangeFor(parts, offs, a, b) {
+      var first = null, last = null;
+      for (var i = 0; i < parts.length; i++) {
+        var p = parts[i]; if (!p.node) continue;
+        var ps = offs[i], pe = ps + p.text.length;
+        if (pe <= a || ps >= b) continue;
+        var s0 = Math.max(a, ps) - ps, e0 = Math.min(b, pe) - ps;
+        var sub = p.text.slice(s0, e0);
+        if (!/\S/.test(sub)) continue;
+        if (!first) first = { node: p.node, off: s0 + (sub.length - sub.replace(/^\s+/, "").length) };
+        last = { node: p.node, off: e0 - (sub.length - sub.replace(/\s+$/, "").length) };
+      }
+      if (!first) return null;
+      var r = document.createRange();
+      r.setStart(first.node, first.off); r.setEnd(last.node, last.off);
+      return r;
+    }
+    function collect() {
+      var main = document.querySelector(".rd-main") || document.body, list = [], lastHead = "";
+      var blocks = main.querySelectorAll(BLOCKS);
+      for (var i = 0; i < blocks.length; i++) {
+        var bl = blocks[i];
+        if (bl.closest(SKIP) || hidden(bl)) continue;
+        var parts = partsOf(bl), offs = [], full = "";
+        for (var j = 0; j < parts.length; j++) { offs.push(full.length); full += parts[j].text; }
+        // Line breaks in the page source are not sentence ends (same length, so offsets hold).
+        full = full.replace(/\s/g, " ");
+        var heading = /^H\d$/.test(bl.tagName);
+        if (heading) {   // 6.12 and 6.12.1 often share a title: read it once
+          var title = full.replace(/^\s*(Chapter\s+)?[\d.]+\s+/i, "").trim();
+          if (title === lastHead) continue;
+          lastHead = title;
+        }
+        (heading ? [{ start: 0, end: full.length }] : split(full)).forEach(function (sg) {
+          var say = full.slice(sg.start, sg.end).replace(/\s+/g, " ").replace(/\s+([.,;:!?)])/g, "$1").replace(/\(\s+/g, "(").trim();
+          if (heading) say = say.replace(/^(Chapter\s+)?[\d.]+\s+/i, "");
+          if (!/[A-Za-z0-9]/.test(say)) return;
+          list.push({ text: say, range: rangeFor(parts, offs, sg.start, sg.end), block: bl });
+        });
+      }
+      return list;
+    }
+
+    // ---- marking and following ----
+    var marked = null;
+    function mark(sn) {
+      if (marked) marked.classList.remove("rd-speaking");
+      marked = null;
+      if (HL) CSS.highlights.delete("rd-speak");
+      if (!sn) return;
+      if (HL && sn.range) CSS.highlights.set("rd-speak", new Highlight(sn.range));
+      else { marked = sn.block; marked.classList.add("rd-speaking"); }
+      var r = (sn.range || sn.block).getBoundingClientRect();
+      var bottomLimit = innerHeight - 170;   // above the player and the toolbar
+      if (r.top < 90 || r.bottom > bottomLimit) {
+        var smooth = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+        scrollBy({ top: r.top - innerHeight * 0.3, behavior: smooth ? "smooth" : "auto" });
+      }
+    }
+
+    // ---- speaking ----
+    function speakAt(i) {
+      if (!sents || i < 0) i = 0;
+      if (i >= sents.length) { setPlaying(false); idx = 0; mark(null); return; }
+      idx = i;
+      var sn = sents[i];
+      mark(sn);
+      var u = new SpeechSynthesisUtterance(sn.text);
+      if (voice) { u.voice = voice; u.lang = voice.lang; } else u.lang = "en-US";
+      u.rate = rate;
+      u.onend = function () { if (cur === u && playing) speakAt(idx + 1); };
+      u.onerror = function (e) { if (cur === u && playing && e.error !== "interrupted" && e.error !== "canceled") speakAt(idx + 1); };
+      cur = u;
+      synth.speak(u);
+    }
+    function halt() { cur = null; synth.cancel(); }
+    function setPlaying(on) {
+      playing = on;
+      playBtn.innerHTML = on ? ICON_PAUSE : ICON_PLAY;
+      playBtn.title = on ? "Pausa" : "Spela";
+      playBtn.setAttribute("aria-label", playBtn.title);
+    }
+    function firstVisible() {
+      for (var i = 0; i < sents.length; i++) {
+        var r = (sents[i].range || sents[i].block).getBoundingClientRect();
+        if (r.bottom > 90 && r.height) return i;
+      }
+      return 0;
+    }
+    function play() {
+      if (!sents) sents = collect();
+      if (!sents.length) return;
+      if (!voice) pickVoice();
+      setPlaying(true);
+      halt();
+      speakAt(idx >= 0 ? idx : firstVisible());
+    }
+    function pause() { setPlaying(false); halt(); }
+    function step(d) {
+      if (!sents) sents = collect();
+      var to = Math.max(0, Math.min(sents.length - 1, (idx < 0 ? firstVisible() : idx) + d));
+      if (playing) { halt(); speakAt(to); } else { idx = to; mark(sents[to]); }
+    }
+
+    // ---- player bar ----
+    var ICON_PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>';
+    var ICON_PAUSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="5.5" width="3.8" height="13" rx="1.2" fill="currentColor"/><rect x="13.7" y="5.5" width="3.8" height="13" rx="1.2" fill="currentColor"/></svg>';
+    var bar = document.createElement("div");
+    bar.id = "rd-speak"; bar.className = "rd-pill"; bar.hidden = true;
+    bar.setAttribute("role", "toolbar"); bar.setAttribute("aria-label", "Uppläsning");
+    function add(html, title, fn, cls) { var b = pillBtn(html, title, fn); if (cls) b.className += " " + cls; bar.appendChild(b); return b; }
+    add('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 6v12M14.5 6L7 12l7.5 6z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>', "Föregående mening", function () { step(-1); });
+    var playBtn = add(ICON_PLAY, "Spela", function () { playing ? pause() : play(); }, "rd-play");
+    add('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 6v12M9.5 6L17 12l-7.5 6z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>', "Nästa mening", function () { step(1); });
+    var rateBtn = add("", "Hastighet", function () {
+      rate = RATES[(RATES.indexOf(rate) + 1) % RATES.length];
+      state.rate = rate; save(); showRate();
+      if (playing) { halt(); speakAt(idx); }
+    }, "rd-rate");
+    function showRate() {
+      rateBtn.textContent = String(rate).replace(".", ",") + "×";
+      rateBtn.setAttribute("aria-label", "Hastighet " + rateBtn.textContent);
+    }
+    showRate();
+    var sel = document.createElement("select");
+    sel.setAttribute("aria-label", "Röst");
+    sel.addEventListener("change", function () {
+      voice = english().filter(function (v) { return v.name === sel.value; })[0] || voice;
+      state.voice = voice && voice.name; save();
+      if (playing) { halt(); speakAt(idx); }
+    });
+    bar.appendChild(sel);
+    function fillVoices(list) {
+      sel.innerHTML = "";
+      list.forEach(function (v) {
+        var o = document.createElement("option");
+        o.value = v.name; o.textContent = short(v);
+        if (voice && v.name === voice.name) o.selected = true;
+        sel.appendChild(o);
+      });
+      sel.hidden = list.length < 2;
+    }
+    add('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>', "Stäng uppläsningen", function () { close(); }, "rd-close");
+    document.body.appendChild(bar);
+
+    function close() {
+      pause(); mark(null); open = false; bar.hidden = true;
+      if (toolBtn) toolBtn.setAttribute("aria-pressed", "false");
+    }
+    if (synth.onvoiceschanged !== undefined) synth.addEventListener("voiceschanged", pickVoice);
+    pickVoice();
+    addEventListener("pagehide", function () { if (playing) pause(); });
+
+    // While the player is open, a tap on the text starts from that sentence.
+    document.addEventListener("click", function (e) {
+      if (!open || !sents || e.target.closest("a, button, select, input, .rd-pill, .rd-fit, .rd-fit-wrap")) return;
+      for (var i = 0; i < sents.length; i++) {
+        var r = sents[i].range;
+        if (!r || !sents[i].block.contains(e.target)) continue;
+        var rs = r.getClientRects();
+        for (var k = 0; k < rs.length; k++) {
+          if (e.clientX >= rs[k].left - 2 && e.clientX <= rs[k].right + 2 && e.clientY >= rs[k].top - 2 && e.clientY <= rs[k].bottom + 2) {
+            if (playing) { halt(); speakAt(i); } else { idx = i; play(); }
+            return;
+          }
+        }
+      }
+    });
+
+    return {
+      toggle: function (b) {
+        toolBtn = b;
+        if (open) { close(); return; }
+        open = true; bar.hidden = false; b.setAttribute("aria-pressed", "true");
+        sents = collect(); idx = -1;
+        play();   // started from the tap: iOS only allows speech from a user gesture
+      }
+    };
+  }
+
   /** Build the floating toolbar. */
   function toolbar() {
     var bar = document.createElement("div");
@@ -568,6 +827,12 @@
         apply(); save(); fitBoxes();
       });
     origBtn.setAttribute("aria-pressed", String(!state.on));
+    var speak = readAloud();
+    if (speak) {
+      var speakBtn = btn('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.2L12 5.5v13l-4.8-4H4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+        "Läs upp", function () { speak.toggle(speakBtn); });
+      speakBtn.setAttribute("aria-pressed", "false");
+    }
     sep();
     var ok = SESS && SESS.valid !== false;
     btn('<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4.5 20c1.2-3.6 4.2-5.5 7.5-5.5s6.3 1.9 7.5 5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><i class="rd-dot"></i>',

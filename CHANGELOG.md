@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- New: read aloud. The speaker button in the toolbar reads the page in English, sentence by sentence, from the first sentence on screen. The sentence being read is marked and kept in view; tap a sentence to read from there. Pause, previous/next sentence, speed (0,8–1,5×) and a choice of voice; the best natural English voice on the device is picked first. Code, exercises, slideshows, tables and the Swedish summary are skipped; simple formulas are read in words.
 - Fixed: in tree exercises (6.10 BST search and others) the tree jumped to the left edge on every click and slid back.
 - Fixed: on iPad an exercise could be wider than its box, so the right side of the answer and hint boxes was cut off (6.12).
 - Fixed: slideshows with code and a tree (6.10 search, insert, remove, deletemax) look as OpenDSA meant them: pointers such as "rt" point at the right node, the tree sits beside or under the code instead of on it, and no slideshow turns into a long empty box or scrolls inside itself.

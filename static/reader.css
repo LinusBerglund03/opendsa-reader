@@ -357,6 +357,26 @@ html:not(.rd-on) .rd-pill { --rd-fg: #1d1d1f; --rd-accent: #0066cc; --rd-ui: sys
 #rd-timer.rd-running .rd-time { color: var(--rd-accent, #06c); }
 #rd-timer.rd-done .rd-time { color: #30d158; }
 
+/* Read aloud: a second pill just above the toolbar; the sentence being read
+   gets a soft accent wash (CSS highlight, or the whole block on older Safari). */
+#rd-speak { left: 50%; transform: translateX(-50%); bottom: calc(16px + 56px + 10px + env(safe-area-inset-bottom)); max-width: calc(100vw - 24px); }
+#rd-speak[hidden] { display: none; }
+#rd-speak .rd-play { color: var(--rd-accent, #06c); }
+#rd-speak .rd-play svg { width: 24px; height: 24px; }
+#rd-speak .rd-rate { min-width: 58px; font-size: 14px; font-variant-numeric: tabular-nums; }
+#rd-speak .rd-close { color: var(--rd-muted, #6e6e73); }
+#rd-speak .rd-close svg { width: 18px; height: 18px; }
+#rd-speak select {
+  -webkit-appearance: none; appearance: none; box-sizing: border-box; height: 44px; max-width: 170px;
+  padding: 0 12px; border: 0; border-radius: 999px; background: transparent; color: inherit;
+  font: 500 14px/1 var(--rd-ui, system-ui, sans-serif); text-overflow: ellipsis; cursor: pointer;
+}
+#rd-speak select:hover { background: color-mix(in srgb, var(--rd-fg, #000) 9%, transparent); }
+#rd-speak select:focus-visible { outline: 2px solid var(--rd-accent, #06c); outline-offset: -2px; }
+#rd-speak select option { color: #1d1d1f; background: #fff; }
+::highlight(rd-speak) { background-color: color-mix(in srgb, var(--rd-accent, #06c) 30%, transparent); color: inherit; }
+html.rd-on .rd-speaking { background: color-mix(in srgb, var(--rd-accent, #06c) 14%, transparent); border-radius: 6px; }
+
 /* Scroll edge: text fades and blurs where it slides under the top pills. */
 #rd-edge {
   position: fixed; left: 0; right: 0; top: 0; z-index: 2147482999; pointer-events: none;
@@ -392,6 +412,8 @@ html.rd-on::-webkit-scrollbar { display: none; width: 0; height: 0; }
   #rd-toolbar .rd-btn { min-width: 46px; }
   #rd-timer .rd-btn { padding: 0 8px; }
   #rd-timer .rd-time { min-width: 80px; }
+  #rd-speak select { max-width: 112px; padding: 0 8px; }
+  #rd-speak .rd-rate { min-width: 50px; padding: 0 6px; }
 }
 @media (hover: none) {
   html.rd-on .rd-main p a, html.rd-on .rd-main li a { text-decoration-color: currentColor !important; }
