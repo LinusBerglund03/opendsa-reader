@@ -371,6 +371,11 @@ html:not(.rd-on) #rd-edge { display: none; }
   position: fixed; left: 0; top: 0; height: 2px; width: 0; z-index: 2147483000;
   background: var(--rd-accent, #06c); transition: width .1s linear;
 }
+/* The progress line at the top shows where you are, so the page has no
+   scrollbar of its own (Safari 18.2+, Chrome, Firefox; older Safari via
+   ::-webkit-scrollbar). Scrolling itself is unchanged. */
+html.rd-on { scrollbar-width: none; }
+html.rd-on::-webkit-scrollbar { display: none; width: 0; height: 0; }
 
 /* ---------- Phones ---------- */
 @media (max-width: 640px) {

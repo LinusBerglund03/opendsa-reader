@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- The page no longer shows its own scrollbar. The orange line at the top shows how far you have read, and scrolling works as before.
 - Your score in an exercise ("Poäng 3 av 5") now also shows in a small label above the exercise, which stays at the top of the screen while you work through it. The exercise's own score line is at the top of its box and scrolled out of view when you answered further down.
 - Fixed: the bottom of a slideshow's picture was cut off when code and tree together were taller than OpenDSA's fixed box. The box now grows with its content.
 - Fixed: in some slideshows (such as the expression tree in 6.7) the tree was drawn on top of the code. It now comes under the code, centred, and a wide code listing is zoomed to fit instead of being cut off at the right edge.
