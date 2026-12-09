@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- Fixed: in tree exercises (6.10 BST search and others) the tree jumped to the left edge on every click and slid back.
+- Fixed: on iPad an exercise could be wider than its box, so the right side of the answer and hint boxes was cut off (6.12).
 - Fixed: slideshows with code and a tree (6.10 search, insert, remove, deletemax) look as OpenDSA meant them: pointers such as "rt" point at the right node, the tree sits beside or under the code instead of on it, and no slideshow turns into a long empty box or scrolls inside itself.
 - Fixed: after following a link and going back, the orange progress line at the top looked dimmed until the page was reloaded.
 - Fixed: on iPad, the exercise's heading with "Current score" disappeared after a right answer and stayed hidden for the rest of the exercise. Safari scrolled the exercise to the "Next question" button; the exercise and its boxes are now put back at the top straight away.
