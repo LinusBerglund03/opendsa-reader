@@ -370,6 +370,7 @@ html:not(.rd-on) #rd-edge { display: none; }
 #rd-progress {
   position: fixed; left: 0; top: 0; height: 2px; width: 0; z-index: 2147483000;
   background: var(--rd-accent, #06c); transition: width .1s linear;
+  transform: translateZ(0);   /* its own layer, always above the blurred fade strip */
 }
 /* The progress line at the top shows where you are, so the page has no
    scrollbar of its own (Safari 18.2+, Chrome, Firefox; older Safari via

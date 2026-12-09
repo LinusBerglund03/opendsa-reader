@@ -533,6 +533,14 @@
     }
     addEventListener("scroll", onScroll, { passive: true });
     onScroll();
+    // Back to a page from Safari's back-forward cache: the line came back under
+    // the fade strip (#rd-edge) and looked dimmed until a reload. Put it on top
+    // again and update it.
+    addEventListener("pageshow", function (e) {
+      if (!e.persisted) return;
+      document.body.appendChild(prog);
+      onScroll();
+    });
   }
 
   /** Create a glass pill button. */
