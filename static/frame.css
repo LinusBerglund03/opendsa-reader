@@ -29,11 +29,6 @@ html.rd-frame :is(#outer-wrapper, #page-container, #page-container-inner, #conta
    it (absolutely placed nodes) scrolled inside a box narrower than the tree.
    The card takes the full width instead. */
 html.rd-frame :is(.exercises-card, #problemarea) { float: none !important; }
-/* JSAV centres a tree with a fixed `left` worked out for the canvas width at
-   draw time (950px before this file loads). In a narrower canvas that pushed
-   the tree out to the right: white, tree, white, scrolling sideways. Centre
-   it with margins instead, which follow the canvas. */
-html.rd-frame .jsavcanvas > .jsavtree { left: auto !important; margin-left: auto !important; margin-right: auto !important; }
 html.rd-frame :is(input[type="text"], textarea, select) { max-width: 100%; box-sizing: border-box; }
 html.rd-frame img { max-width: 100%; height: auto; }
 /* Header: "Practicing", the exercise name and "Current score" are absolutely

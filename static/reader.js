@@ -110,6 +110,23 @@
     ex.classList.toggle("rd-ex-score", !!txt);
   }
 
+  /**
+   * JSAV places a tree exercise's tree for the canvas width at draw time (950px,
+   * before frame.css loads), so in the narrower canvas it stuck out to the
+   * right. Move such a tree to the middle once; JSAV's own later layouts centre
+   * it for the new width. (A CSS override fought JSAV's move animation: the
+   * tree jumped to the left edge on every click.)
+   */
+  function centreTrees(d) {
+    var trees = d.querySelectorAll(".jsavcanvas > .jsavtree");
+    for (var i = 0; i < trees.length; i++) {
+      var t = trees[i], cv = t.parentElement;
+      if (t.offsetLeft + t.offsetWidth > cv.clientWidth) {
+        t.style.left = Math.max(0, (cv.clientWidth - t.offsetWidth) / 2) + "px";
+      }
+    }
+  }
+
   /** Put an exercise frame back at its top: the window and every box above the score line. */
   function unscroll(d) {
     var W = d.defaultView, moved = false;
@@ -259,6 +276,7 @@
         if (d) {
           prepFrame(el, d);
           unscroll(d);
+          centreTrees(d);
           scoreBadge(el, d);
           // The layout width is chosen once per document, column width and
           // text size. Later changes inside the exercise (an answer, a hint)
@@ -280,6 +298,12 @@
           // (never shrink), so the exercise is zoomed out instead of clipped.
           var more = contentWidth(d) - d.documentElement.clientWidth;
           if (more > 2) { nat += more; el.dataset.rdNat = nat; el.style.width = nat + "px"; }
+          // Safari on iPad widens an iframe that may not scroll to fit wide
+          // content, whatever width we gave it. Its document then looks like it
+          // fits, but the box around it cut off the right side: use that width.
+          // (offsetWidth, not the document's width, which lags after a change.)
+          var laid = el.offsetWidth;
+          if (laid > nat + 2) { nat = laid; el.dataset.rdNat = nat; el.style.width = nat + "px"; }
           h = contentHeight(d);
           // Content that still overflows the frame (a margin the measurement
           // missed) must never make it scrollable: take the overflow too.
