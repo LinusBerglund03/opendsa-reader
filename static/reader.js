@@ -653,7 +653,14 @@
    * A row gets the same checkmark as a finished section once every section
    * in it is finished in OpenDSA, and tapping it jumps to that chapter.
    */
+  // From the owner's study plan and exam analysis (Tentaplugg DALG): the
+  // sections the exam draws on, in the order of the plan.
   var PLAN = [
+    ["2.6", ["RecurrenceIntro"], "del B"],
+    ["3.1–3.16", ["AnalChap", "AnalPrelim", "AnalIntro", "AnalCases", "AnalCompvsAlg", "AnalAsymptotic",
+      "AnalLower", "AnalProgram", "AnalProblem", "AnalMisunderstanding", "AmortAnal", "AnalMultiple",
+      "AnalSpace", "AnalTuning", "AlgAnalSummCS2", "AlgAnalSummCS3"]],
+    ["4.9–4.13", ["StackArray", "StackLinked", "StackRecur", "Queue", "QueueLinked"], "stackar och köer"],
     ["6.1–6.13", ["BinaryTreeIntro", "BinaryTree", "RecursiveDS", "BinaryTreeFullThm", "BinaryTreeTraversal",
       "WritingTraversals", "BinaryTreeImpl", "Composite", "BinaryTreeNodeSpace", "BST", "BSTDict",
       "CompleteTree", "Heaps"]],
@@ -662,8 +669,8 @@
     ["10.1–10.10", ["HashIntro", "HashFunc", "HashFuncExamp", "OpenHash", "BucketHash", "HashCSimple",
       "HashCImproved", "HashAnal", "HashDel", "HashSumm"]],
     ["13.1–13.5", ["GraphIntro", "GraphImpl", "GraphTraversal", "GraphTopsort", "GraphShortest"]],
-    ["11.3–11.12", ["InsertionSort", "BubbleSort", "SelectionSort", "Mergesort", "MergesortImpl",
-      "Quicksort", "Heapsort"], "kärnsorteringarna"]
+    ["11.1–11.3, 11.9–11.12, 11.14", ["InSort", "SortNotation", "InsertionSort", "Mergesort", "MergesortImpl",
+      "Quicksort", "Heapsort", "RadixSort"], "kärndelar"]
   ];
   function studyPlan() {
     var main = document.querySelector(".rd-main");
