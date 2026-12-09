@@ -88,6 +88,28 @@
     if (sizer && sizer.classList.contains("rd-sizer")) { sizer.style.width = ""; sizer.style.height = ""; }
   }
 
+  /**
+   * The exercise's "Current score: 3 out of 5" sits at the top of its box,
+   * which grows with every question and hint, so it scrolled out of view
+   * while answering at the bottom. Mirror it in a label above the box that
+   * stays at the top of the screen while the exercise is in view.
+   */
+  function scoreBadge(el, d) {
+    var ex = el.closest(".rd-ex");
+    if (!ex || !d.getElementById("points-area")) return;
+    var box = ex.querySelector(".rd-score");
+    if (!box) {
+      box = document.createElement("div");
+      box.className = "rd-score";
+      box.setAttribute("aria-live", "polite");
+      ex.insertBefore(box, ex.firstChild);
+    }
+    var p = d.getElementById("points-progress"), t = d.getElementById("points-total");
+    var txt = p && t ? "Poäng " + p.textContent.trim() + " av " + t.textContent.trim() : "";
+    if (box.textContent !== txt) box.textContent = txt;
+    ex.classList.toggle("rd-ex-score", !!txt);
+  }
+
   /** Same-origin document of an iframe once it has a body, else null. */
   function frameDoc(el) {
     try { var d = el.contentDocument; return d && d.body ? d : null; } catch (e) { return null; }
@@ -203,6 +225,7 @@
         el.setAttribute("scrolling", "no");   // no scrollbar inside the exercise (Safari honours it)
         var sizer = wrapOf(el, "rd-sizer");
         var wrap = wrapOf(sizer, "rd-fit-wrap");
+        wrapOf(wrap, "rd-ex");   // room for the score above the exercise (see scoreBadge)
         var avail = wrap.clientWidth;
         if (!avail) continue;
         var d = frameDoc(el);
@@ -210,6 +233,7 @@
         el.style.transform = "";
         if (d) {
           prepFrame(el, d);
+          scoreBadge(el, d);
           // The layout width is chosen once per document, column width and
           // text size. Later changes inside the exercise (an answer, a hint)
           // only change the height, so the box never jumps sideways.
@@ -258,6 +282,10 @@
         el.style.zoom = "1";
         el.style.width = w2 + "px";
         var nat2 = Math.max(w2, el.scrollWidth);
+        // The JSAV canvas scrolls by itself, so a wide code listing in it (fixed
+        // 528px) is not in scrollWidth: make room for it, then zoom to fit.
+        var cvs = el.querySelectorAll(".jsavcanvas");
+        for (var c = 0; c < cvs.length; c++) nat2 = Math.max(nat2, w2 + cvs[c].scrollWidth - cvs[c].clientWidth);
         if (nat2 > w2) el.style.width = nat2 + "px";
         el.style.zoom = String(Math.floor(Math.min(s, avail2 / nat2) * 1000) / 1000);
       }
@@ -271,6 +299,10 @@
    * reader.css make the line grow.
    */
   function keepLineHeights(el) {
+    if (el.tagName !== "IFRAME" && !el.style.getPropertyValue("--rd-box-h")) {
+      var bh = parseFloat(getComputedStyle(el).height);
+      if (bh) el.style.setProperty("--rd-box-h", bh + "px");   // OpenDSA's fixed height, now a minimum
+    }
     var outs = el.querySelectorAll(".jsavoutput");
     for (var i = 0; i < outs.length; i++) {
       var o = outs[i];
