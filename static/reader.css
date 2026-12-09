@@ -266,6 +266,19 @@ html.rd-on .rd-fit-wrap {
   margin: 1.6em 0; border-radius: 14px; overscroll-behavior-x: contain;
 }
 html.rd-on .rd-fit-wrap > .rd-fit, html.rd-on .rd-fit-wrap > .rd-sizer { margin: 0 auto !important; }
+/* The exercise's score, mirrored above its box (reader.js scoreBadge). It
+   sticks under the top buttons while the exercise is on screen. */
+.rd-score { display: none; }
+html.rd-on .rd-ex-score { margin-top: 1.6em; }
+html.rd-on .rd-ex-score > .rd-fit-wrap { margin-top: .5em; }
+html.rd-on .rd-ex-score > .rd-score {
+  display: table; position: sticky; top: calc(68px + env(safe-area-inset-top)); z-index: 5;  /* under the top buttons */
+  margin: 0 auto; padding: .4em .9em; border-radius: 999px;
+  background: var(--rd-glass); -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%);
+  box-shadow: 0 0 0 1px var(--rd-border); color: var(--rd-fg);
+  font: 600 .8rem/1.2 var(--rd-ui); font-variant-numeric: tabular-nums;
+}
+@media (prefers-reduced-transparency: reduce) { html.rd-on .rd-ex-score > .rd-score { background: var(--rd-surface); -webkit-backdrop-filter: none; backdrop-filter: none; } }
 html.rd-on .rd-sizer {
   overflow: hidden; border-radius: 14px; background: #fff;
   box-shadow: 0 0 0 1px var(--rd-border);
@@ -281,6 +294,14 @@ html.rd-on :is(.avcontainer, .jsavcontainer, .ssAV).rd-fit {
   font-family: var(--rd-ui) !important; font-size: 15px !important;
   line-height: 1.4 !important; padding: .5rem !important; margin: 1.6em 0 !important;
 }
+/* OpenDSA gives slideshows a fixed height (500px) and clips the rest. Code
+   plus picture is often taller, so the bottom of the tree was cut off. The
+   box keeps that height as a minimum and grows with its content. */
+html.rd-on :is(.avcontainer, .jsavcontainer, .ssAV).rd-fit { height: auto !important; min-height: var(--rd-box-h, 0) !important; }
+/* Some slideshows place the tree beside the code for an 850px box (top: -200px
+   and a left offset). In the column there is no room beside it, so the tree
+   landed on top of the code. Trees follow the code instead, centred. */
+html.rd-on .rd-fit .jsavcanvas > .jsavtree { top: auto !important; left: auto !important; margin-left: auto !important; margin-right: auto !important; }
 html.rd-on .rd-fit .jsavoutput { width: auto !important; max-width: 100% !important; }  /* fixed 800px line */
 /* Message lines keep their height as a minimum (set by reader.js) but grow with
    wrapped text, so no line ends up under the picture in a narrow column. */
@@ -350,6 +371,11 @@ html:not(.rd-on) #rd-edge { display: none; }
   position: fixed; left: 0; top: 0; height: 2px; width: 0; z-index: 2147483000;
   background: var(--rd-accent, #06c); transition: width .1s linear;
 }
+/* The progress line at the top shows where you are, so the page has no
+   scrollbar of its own (Safari 18.2+, Chrome, Firefox; older Safari via
+   ::-webkit-scrollbar). Scrolling itself is unchanged. */
+html.rd-on { scrollbar-width: none; }
+html.rd-on::-webkit-scrollbar { display: none; width: 0; height: 0; }
 
 /* ---------- Phones ---------- */
 @media (max-width: 640px) {

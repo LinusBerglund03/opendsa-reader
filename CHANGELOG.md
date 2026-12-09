@@ -1,6 +1,11 @@
 # Changelog
 
 ## Unreleased
+- The page no longer shows its own scrollbar. The orange line at the top shows how far you have read, and scrolling works as before.
+- Your score in an exercise ("Poäng 3 av 5") now also shows in a small label above the exercise, which stays at the top of the screen while you work through it. The exercise's own score line is at the top of its box and scrolled out of view when you answered further down.
+- Fixed: the bottom of a slideshow's picture was cut off when code and tree together were taller than OpenDSA's fixed box. The box now grows with its content.
+- Fixed: in some slideshows (such as the expression tree in 6.7) the tree was drawn on top of the code. It now comes under the code, centred, and a wide code listing is zoomed to fit instead of being cut off at the right edge.
+- Fixed: code in some slideshows did not load (it was requested from the wrong address).
 - The contents page starts with "Före tentan", a list like the chapters below it with one row per block to read before the exam (6.1–6.13, 8.3, 7.1–7.3, 10.1–10.10, 13.1–13.5 and the core sorts in chapter 11). A row gets the same green checkmark as a section once every section in it is finished, and tapping it jumps to that chapter.
 - Fixed: a tree in an exercise (such as the practice questions in 6.2) could be pushed to the right and scroll sideways inside its box, with white space on both sides. Trees are now centred and shown whole, at full size where they fit. An empty scrollbar along the exercise's edge is gone too.
 - Fixed: in a long exercise (several questions in a row) the form could scroll inside its own box, so the score line at the top went out of view. The exercise box is now always as tall as its content and never scrolls by itself; only the page scrolls.

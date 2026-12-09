@@ -337,6 +337,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
         """Forward to upstream with the stored session; theme book pages."""
         body = self.read_body() or None
         path = DOUBLED_PREFIX.sub(r"\1", path)
+        # Some slideshows ask for code at /SourceCode/... (404 upstream); it lives under /opendsa/.
+        if path.startswith("/SourceCode/"):
+            path = "/opendsa" + path
         route = urlsplit(path).path
         sess = STORE.get()
 
