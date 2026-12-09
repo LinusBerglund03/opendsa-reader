@@ -90,7 +90,7 @@ html.rd-on .headerlink { display: none !important; }
 html.rd-on a { color: var(--rd-accent) !important; text-decoration: none !important; }
 html.rd-on .rd-main p a, html.rd-on .rd-main li a { text-decoration: underline !important;
   text-decoration-thickness: .06em !important; text-underline-offset: .2em; text-decoration-color: color-mix(in srgb, var(--rd-accent) 45%, transparent) !important; }
-html.rd-on :is(ul, ol) { padding-left: 1.3em !important; margin: 0 0 1.1em !important; }
+html.rd-on :is(ul, ol):not(.rd-fit *) { padding-left: 1.3em !important; margin: 0 0 1.1em !important; }  /* not slideshows: their code is a list placed with margin-left */
 /* Table of contents: a calm list of rows, not bold underlined links. */
 html.rd-on .rd-main .toctree-wrapper ul { padding-left: 0 !important; list-style: none !important; margin: 0 0 .4em !important; }
 html.rd-on .rd-main .toctree-wrapper ul ul { padding-left: 1em !important; }
@@ -298,10 +298,10 @@ html.rd-on :is(.avcontainer, .jsavcontainer, .ssAV).rd-fit {
    plus picture is often taller, so the bottom of the tree was cut off. The
    box keeps that height as a minimum and grows with its content. */
 html.rd-on :is(.avcontainer, .jsavcontainer, .ssAV).rd-fit { height: auto !important; min-height: var(--rd-box-h, 0) !important; }
-/* Some slideshows place the tree beside the code for an 850px box (top: -200px
-   and a left offset). In the column there is no room beside it, so the tree
-   landed on top of the code. Trees follow the code instead, centred. */
-html.rd-on .rd-fit .jsavcanvas > .jsavtree { top: auto !important; left: auto !important; margin-left: auto !important; margin-right: auto !important; }
+/* Code lines keep OpenDSA's size (14px on 16px lines): slideshow authors
+   place the tree and pointers in pixels below or beside the code, so taller
+   lines pushed the code over the tree. */
+html.rd-on .rd-fit .jsavcodeline { font-size: 14px !important; line-height: 16px !important; }
 html.rd-on .rd-fit .jsavoutput { width: auto !important; max-width: 100% !important; }  /* fixed 800px line */
 /* Message lines keep their height as a minimum (set by reader.js) but grow with
    wrapped text, so no line ends up under the picture in a narrow column. */

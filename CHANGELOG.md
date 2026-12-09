@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Fixed: slideshows with code and a tree (6.10 search, insert, remove, deletemax) look as OpenDSA meant them: pointers such as "rt" point at the right node, the tree sits beside or under the code instead of on it, and no slideshow turns into a long empty box or scrolls inside itself.
 - Fixed: after following a link and going back, the orange progress line at the top looked dimmed until the page was reloaded.
 - Fixed: on iPad, the exercise's heading with "Current score" disappeared after a right answer and stayed hidden for the rest of the exercise. Safari scrolled the exercise to the "Next question" button; the exercise and its boxes are now put back at the top straight away.
 - "Före tentan" now lists every block the exam draws on, from the study plan and exam analysis: 2.6 recurrences, 3.1–3.16 algorithm analysis, 4.9–4.13 stacks and queues, 6.1–6.13, 8.3, 7.1–7.3, 10.1–10.10, 13.1–13.5 and the core of chapter 11 (11.1–11.3, 11.9–11.12, 11.14 radix sort instead of bubble and selection sort).

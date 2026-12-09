@@ -310,12 +310,40 @@
         var nat2 = Math.max(w2, el.scrollWidth);
         // The JSAV canvas scrolls by itself, so a wide code listing in it (fixed
         // 528px) is not in scrollWidth: make room for it, then zoom to fit.
+        // Code that is centred and then shifted (left: 175px) needs a few rounds.
         var cvs = el.querySelectorAll(".jsavcanvas");
-        for (var c = 0; c < cvs.length; c++) nat2 = Math.max(nat2, w2 + cvs[c].scrollWidth - cvs[c].clientWidth);
-        if (nat2 > w2) el.style.width = nat2 + "px";
+        for (var c = 0; c < cvs.length; c++) capCanvas(cvs[c]);
+        for (var round = 0; round < 4; round++) {
+          var more = 0;
+          for (c = 0; c < cvs.length; c++) more = Math.max(more, cvs[c].scrollWidth - cvs[c].clientWidth);
+          if (more <= 1) break;
+          nat2 = Math.max(nat2, el.offsetWidth) + 2 * more;  // centred content moves half as far
+          el.style.width = nat2 + "px";
+        }
         el.style.zoom = String(Math.floor(Math.min(s, avail2 / nat2) * 1000) / 1000);
       }
     }
+  }
+
+  /**
+   * JSAV grows its canvas (min-height) to fit what it holds, but some slideshows
+   * (6.10 insert and remove) came out 2500-12000px tall in the column: a long
+   * empty box. Cap the canvas at the bottom of what is really drawn in it.
+   */
+  function capCanvas(cv) {
+    var mh = parseFloat(cv.style.minHeight);
+    if (!mh) return;
+    var bottom = 0, top = cv.getBoundingClientRect().top, k, b;
+    for (k = cv.firstElementChild; k; k = k.nextElementSibling) {
+      if (k.nodeName.toLowerCase() === "svg") {
+        for (var g = k.firstElementChild; g; g = g.nextElementSibling) {
+          try { b = g.getBBox(); bottom = Math.max(bottom, b.y + b.height); } catch (e) {}
+        }
+      } else if (k.offsetParent) {
+        bottom = Math.max(bottom, k.offsetTop + k.offsetHeight);
+      }
+    }
+    if (bottom && mh > bottom + 40) cv.style.minHeight = Math.ceil(bottom + 10) + "px";
   }
 
   /**
