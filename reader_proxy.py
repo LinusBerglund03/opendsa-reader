@@ -276,6 +276,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if route == "/__reader/api/log":
             with CALL_LOG_LOCK:
                 return self.send_json(list(reversed(CALL_LOG)))
+        if route.startswith("/__reader/tts/"):
+            return self.serve_tts(route[len("/__reader/tts/"):])
         if route.startswith("/__reader/"):
             return self.serve_static(route[len("/__reader/"):])
         self.proxy(path)
@@ -331,6 +333,44 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if ctype.startswith("text/") or ctype.endswith(("javascript", "json")):
             ctype += "; charset=utf-8"
         self.send_bytes(200, file.read_bytes(), ctype)
+
+    def serve_tts(self, name: str):
+        """Read-aloud audio made by tools/tts.py, kept in DATA_DIR/tts.
+
+        Files are named by a hash of their sentence, so they never change and
+        may be cached for good. Safari plays audio only with Range support."""
+        base = (DATA_DIR / "tts").resolve()
+        file = (base / name).resolve()
+        if base not in file.parents or not file.is_file() or file.suffix not in (".mp3", ".json"):
+            return self.send_bytes(404, b"not found", "text/plain")
+        if file.suffix == ".json":
+            return self.send_bytes(200, file.read_bytes(), "application/json; charset=utf-8")
+        data = file.read_bytes()
+        extra = {"Accept-Ranges": "bytes", "Cache-Control": "public, max-age=31536000, immutable"}
+        m = re.match(r"bytes=(\d*)-(\d*)$", self.headers.get("Range", "").strip())
+        if m and (m.group(1) or m.group(2)):
+            size = len(data)
+            if m.group(1):
+                start = int(m.group(1))
+                end = min(int(m.group(2)), size - 1) if m.group(2) else size - 1
+            else:   # last N bytes
+                start, end = max(0, size - int(m.group(2))), size - 1
+            if start >= size or start > end:
+                return self.send_bytes(416, b"", "text/plain", {"Content-Range": f"bytes */{size}"})
+            extra["Content-Range"] = f"bytes {start}-{end}/{size}"
+            return self.send_cached(206, data[start:end + 1], "audio/mpeg", extra)
+        self.send_cached(200, data, "audio/mpeg", extra)
+
+    def send_cached(self, status: int, data: bytes, ctype: str, extra: dict):
+        """Like send_bytes, but with the caller's Cache-Control."""
+        self.send_response(status)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Content-Length", str(len(data)))
+        for k, v in extra.items():
+            self.send_header(k, v)
+        self.end_headers()
+        if self.command != "HEAD":
+            self.wfile.write(data)
 
     # ---- proxy ------------------------------------------------------------
     def proxy(self, path: str):

@@ -103,6 +103,7 @@ Längst ner på varje sida, under övningarna, visar läsläget en egen sammanfa
 - **Halv cirkel**: byt tema (mörk, sepia, ljus).
 - **Pilar**: bred spalt (inte på mobil).
 - **Fönster**: visa originalsidan utan läsläget.
+- **Högtalare**: läs upp sidan på engelska. Där det finns förinspelat ljud läser en naturlig röst, annars enhetens egna röster.
 - **Person**: inloggningssidan. En grön prick betyder inloggad, en röd att du behöver logga in.
 - Uppe till vänster: tillbaka. Uppe till höger: fokustimer (45 min, ±5 min).
 
@@ -120,5 +121,20 @@ Repot är publikt, så vänner hämtar appen direkt från GitHub (se [Kom igång
 ```powershell
 git archive --format=zip -o "$([Environment]::GetFolderPath('Desktop'))\opendsa-reader.zip" main
 ```
+
+### Uppläsning med naturlig röst
+Ljudet görs på datorn med talmodellen Kokoro och läggs i `data/tts/` (finns inte i git). Varje mening blir en egen mp3-fil, namngiven efter en hash av meningen, så en ändrad mening får en ny fil och resten återanvänds.
+
+1. Engångs: `pip install kokoro-onnx soundfile lameenc` och ladda ner `kokoro-v1.0.onnx` och `voices-v1.0.bin` till en mapp, till exempel `C:\Users\<du>\kokoro-model`.
+2. Meningarna tas från sidorna med `window.rdSentences()` i läsläget och sparas som `sentences.json` (`{"Sida.html": ["mening", ...]}`).
+3. Generera (kan avbrytas och köras igen, färdiga filer hoppas över):
+```powershell
+python tools/tts.py sentences.json --model C:\Users\<du>\kokoro-model --out data/tts --voice am_michael --pages HashIntro.html,HashFunc.html --only
+```
+4. Kopiera till servern:
+```powershell
+scp -r data/tts <server>:~/opendsa-reader/data/
+```
+Ingen omstart behövs: proxyn läser filerna direkt.
 
 Köra lokalt på Windows: dubbelklicka `start.bat` och öppna http://localhost:8086.

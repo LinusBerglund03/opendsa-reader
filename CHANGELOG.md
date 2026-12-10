@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- New: read aloud with a natural male voice (Michael, US). The audio is made beforehand on a computer with the Kokoro speech model and stored on the server, so it sounds the same on every device. For now it covers the blocks left in "Före tentan": 10.1–10.10 hashing, 13.1–13.5 graphs and the core sorts in chapter 11. Elsewhere, and if a clip is missing, the device's own voices read as before; they are still in the voice list.
+- Fixed: in dark mode a code box with language tabs (such as 4.13) could turn yellow for good, when the page loaded slowly.
 - New: read aloud. The speaker button in the toolbar reads the page in English, sentence by sentence, from the first sentence on screen. The sentence being read is marked and kept in view; tap a sentence to read from there. Pause, previous/next sentence, speed (0,8–1,5×) and a choice of voice; the best natural English voice on the device is picked first. Code, exercises, slideshows, tables and the Swedish summary are skipped; simple formulas are read in words.
 - Fixed: in tree exercises (6.10 BST search and others) the tree jumped to the left edge on every click and slid back.
 - Fixed: on iPad an exercise could be wider than its box, so the right side of the answer and hint boxes was cut off (6.12).
