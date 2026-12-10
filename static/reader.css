@@ -74,7 +74,7 @@ html.rd-on :is(p, li, dd, td, th, blockquote) {
   font-family: var(--rd-font) !important;
   font-size: inherit; color: inherit; line-height: inherit;
 }
-html.rd-on :is(p, li, dd, blockquote) { text-align: left !important; }  /* justify leaves rivers in a narrow column */
+html.rd-on :is(p, li, dd, blockquote):not(.rd-fit *) { text-align: left !important; }  /* justify leaves rivers in a narrow column */
 html.rd-on p { margin: 0 0 1.1em !important; hyphens: auto; -webkit-hyphens: auto; overflow-wrap: break-word; }
 html.rd-on :is(h1, h2, h3, h4, h5, h6) {
   font-family: var(--rd-ui) !important; color: var(--rd-fg) !important;
@@ -307,7 +307,8 @@ html.rd-on .rd-fit .jsavoutput { width: auto !important; max-width: 100% !import
    wrapped text, so no line ends up under the picture in a narrow column. */
 html.rd-on .rd-fit .jsavoutput { height: auto !important; min-height: var(--rd-line-h, 0) !important; }
 html.rd-on .rd-fit .jsavcontrols > span { margin: 10px 6px !important; }  /* 40px gaps wrap on a phone */
-html.rd-on .rd-fit :is(p, li, span, div) { font-family: inherit !important; color: inherit; line-height: inherit !important; }
+html.rd-on .rd-fit :is(p, li, span, div) { font-family: inherit !important; color: inherit; }
+html.rd-on .rd-fit :is(p, li, span, div):not(.jsavnode, .jsavnode *) { line-height: inherit !important; }  /* array cells keep JSAV's centred 30px line */
 html.rd-on .rd-fit button, html.rd-on .rd-main button:not(.rd-btn) { font-family: var(--rd-ui) !important; }
 html.rd-on :is(.MathJax, .MathJax_Display, mjx-container) { color: inherit !important; }
 html.rd-on .MathJax_Display { overflow-x: auto; max-width: 100%; }
