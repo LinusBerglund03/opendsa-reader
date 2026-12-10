@@ -339,7 +339,7 @@
         for (var c = 0; c < cvs.length; c++) capCanvas(cvs[c]);
         for (var round = 0; round < 4; round++) {
           var more = 0;
-          for (c = 0; c < cvs.length; c++) more = Math.max(more, cvs[c].scrollWidth - cvs[c].clientWidth);
+          for (c = 0; c < cvs.length; c++) more = Math.max(more, overflowOf(cvs[c]));
           if (more <= 1) break;
           nat2 = Math.max(nat2, el.offsetWidth) + 2 * more;  // centred content moves half as far
           el.style.width = nat2 + "px";
@@ -347,6 +347,21 @@
         el.style.zoom = String(Math.floor(Math.min(s, avail2 / nat2) * 1000) / 1000);
       }
     }
+  }
+
+  /**
+   * How far what is drawn in a canvas sticks out past its right edge. Not
+   * scrollWidth: WebKit counts a shifted code box (left: 150px) as overflow
+   * even where it fits, so the box kept widening and was zoomed to a speck.
+   */
+  function overflowOf(cv) {
+    var right = cv.getBoundingClientRect().right, more = 0;
+    for (var k = cv.firstElementChild; k; k = k.nextElementSibling) {
+      if (k.nodeName.toLowerCase() === "svg") continue;
+      var r = k.getBoundingClientRect();
+      if (r.width) more = Math.max(more, r.right - right);
+    }
+    return more;
   }
 
   /**
@@ -429,6 +444,9 @@
       if (el.classList.contains("rd-hl")) continue;
       if (el.closest(".rd-fit, .rd-pill, .rd-fit-wrap, " + FIT_SEL) || /^(IMG|SVG|CANVAS|IFRAME|INPUT|BUTTON)$/i.test(el.tagName)) continue;
       var cs = getComputedStyle(el);
+      // Only inline marks: a box (tabs, code) can be white for a moment
+      // before our stylesheet applies, and would stay yellow for good.
+      if (!/^inline|^table-cell/.test(cs.display)) continue;
       if (lum(cs.backgroundColor) > 0.55) el.classList.add("rd-hl");
     }
   }
@@ -530,6 +548,9 @@
     var RATES = [0.8, 0.9, 1, 1.1, 1.25, 1.5];
     var HL = window.CSS && CSS.highlights && window.Highlight;
     var sents = null, idx = -1, playing = false, cur = null, voice = null, open = false, toolBtn = null;
+    // Neural voices: audio made beforehand by tools/tts.py, one mp3 per sentence.
+    var NEURAL = [], neural = null, audio = new Audio();
+    audio.preload = "auto";
     var rate = RATES.indexOf(state.rate) >= 0 ? state.rate : 1;
 
     // ---- voices: natural/premium English first, never the novelty voices ----
@@ -553,10 +574,32 @@
       return n + (region && n.indexOf(region) < 0 ? " · " + region : "");
     }
     function pickVoice() {
-      var list = english();
-      voice = list.filter(function (v) { return v.name === state.voice; })[0] || list[0] || null;
+      var list = english(), want = state.voice || "";
+      // "n:<id>" a neural voice, "d:<name>" a device voice; anything else: neural first.
+      if (/^d:/.test(want)) neural = null;
+      else neural = NEURAL.indexOf(want.slice(2)) >= 0 ? want.slice(2) : (NEURAL[0] || null);
+      voice = list.filter(function (v) { return "d:" + v.name === want; })[0] || list[0] || null;
       fillVoices(list);
     }
+    function neuralLabel(id) {
+      var n = id.split("_")[1] || id;
+      return n.charAt(0).toUpperCase() + n.slice(1) + " · " + (/^b/.test(id) ? "GB" : "US");
+    }
+    /** 53-bit string hash (cyrb53); tools/tts.py names the files with the same one. */
+    function cyrb53(str) {
+      var h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+      for (var i = 0, ch; i < str.length; i++) {
+        ch = str.charCodeAt(i);
+        h1 = Math.imul(h1 ^ ch, 2654435761);
+        h2 = Math.imul(h2 ^ ch, 1597334677);
+      }
+      h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507);
+      h1 ^= Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+      h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507);
+      h2 ^= Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+      return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(16);
+    }
+    function clipUrl(text) { return "/__reader/tts/" + neural + "/" + cyrb53(text) + ".mp3"; }
 
     // ---- text: blocks → sentences, each with a Range for marking ----
     function cleanTex(t) {
@@ -660,6 +703,22 @@
       idx = i;
       var sn = sents[i];
       mark(sn);
+      if (neural) return playClip(sn, i);
+      speakDevice(sn);
+    }
+    function playClip(sn, i) {
+      var token = {};
+      cur = token;
+      audio.onended = function () { if (cur === token && playing) speakAt(idx + 1); };
+      audio.onerror = function () { if (cur === token && playing) speakDevice(sn); };   // no file: device voice
+      audio.src = clipUrl(sn.text);
+      audio.playbackRate = rate;
+      var p = audio.play();
+      if (p && p.catch) p.catch(function (e) { if (cur === token && playing && e.name !== "AbortError") speakDevice(sn); });
+      // Warm the cache for the next sentence so there is no gap.
+      if (sents[i + 1] && window.fetch) fetch(clipUrl(sents[i + 1].text)).catch(function () {});
+    }
+    function speakDevice(sn) {
       var u = new SpeechSynthesisUtterance(sn.text);
       if (voice) { u.voice = voice; u.lang = voice.lang; } else u.lang = "en-US";
       u.rate = rate;
@@ -668,7 +727,7 @@
       cur = u;
       synth.speak(u);
     }
-    function halt() { cur = null; synth.cancel(); }
+    function halt() { cur = null; synth.cancel(); audio.onended = audio.onerror = null; audio.pause(); }
     function setPlaying(on) {
       playing = on;
       playBtn.innerHTML = on ? ICON_PAUSE : ICON_PLAY;
@@ -710,7 +769,8 @@
     var rateBtn = add("", "Hastighet", function () {
       rate = RATES[(RATES.indexOf(rate) + 1) % RATES.length];
       state.rate = rate; save(); showRate();
-      if (playing) { halt(); speakAt(idx); }
+      if (neural) audio.playbackRate = rate;
+      else if (playing) { halt(); speakAt(idx); }
     }, "rd-rate");
     function showRate() {
       rateBtn.textContent = String(rate).replace(".", ",") + "×";
@@ -720,20 +780,27 @@
     var sel = document.createElement("select");
     sel.setAttribute("aria-label", "Röst");
     sel.addEventListener("change", function () {
-      voice = english().filter(function (v) { return v.name === sel.value; })[0] || voice;
-      state.voice = voice && voice.name; save();
+      state.voice = sel.value; save();
+      pickVoice();
       if (playing) { halt(); speakAt(idx); }
     });
     bar.appendChild(sel);
     function fillVoices(list) {
       sel.innerHTML = "";
-      list.forEach(function (v) {
-        var o = document.createElement("option");
-        o.value = v.name; o.textContent = short(v);
-        if (voice && v.name === voice.name) o.selected = true;
-        sel.appendChild(o);
-      });
-      sel.hidden = list.length < 2;
+      function group(label, items) {
+        if (!items.length) return;
+        var g = document.createElement("optgroup");
+        g.label = label;
+        items.forEach(function (it) {
+          var o = document.createElement("option");
+          o.value = it[0]; o.textContent = it[1]; o.selected = it[2];
+          g.appendChild(o);
+        });
+        sel.appendChild(g);
+      }
+      group("Naturliga röster", NEURAL.map(function (id) { return ["n:" + id, neuralLabel(id), neural === id]; }));
+      group("Enhetens röster", list.map(function (v) { return ["d:" + v.name, short(v), !neural && voice && v.name === voice.name]; }));
+      sel.hidden = NEURAL.length + list.length < 2;
     }
     add('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>', "Stäng uppläsningen", function () { close(); }, "rd-close");
     document.body.appendChild(bar);
@@ -744,6 +811,8 @@
     }
     if (synth.onvoiceschanged !== undefined) synth.addEventListener("voiceschanged", pickVoice);
     pickVoice();
+    if (window.fetch) fetch("/__reader/tts/voices.json").then(function (r) { return r.ok ? r.json() : []; })
+      .then(function (v) { if (v && v.length) { NEURAL = v; pickVoice(); } }).catch(function () {});
     addEventListener("pagehide", function () { if (playing) pause(); });
 
     // While the player is open, a tap on the text starts from that sentence.
@@ -762,6 +831,7 @@
       }
     });
 
+    window.rdSentences = function () { return collect().map(function (x) { return x.text; }); };  // used by tools/tts.py
     return {
       toggle: function (b) {
         toolBtn = b;
