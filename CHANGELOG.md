@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Fixed: the left part of some slideshow trees was cut off (6.7 expression tree traversal, 6.14 Huffman decoding on iPhone). OpenDSA places them partly left of their box; the box now makes room.
 - Fixed: zoomed slideshows (always on iPhone, sometimes on iPad) drew trees further and further off with every step, until the nodes were far from their lines and pointers such as "rt" pointed at nothing (8.3 general tree and others). JSAV read zoomed positions and wrote them back unzoomed.
 - Fixed: the letters in array cells in slideshows (8.3 "R A C ) D ...") sat at the left edge and were cut off. They are centred again, as in OpenDSA.
 - Fixed: on iPhone a slideshow wider than the screen showed only its left part. It now fits, and slideshows with code beside the picture (4.13) stop at 62% zoom and scroll sideways in their own box instead of shrinking to an unreadable size.

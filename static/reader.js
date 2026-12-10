@@ -364,7 +364,7 @@
         // 528px) is not in scrollWidth: make room for it, then zoom to fit.
         // Code that is centred and then shifted (left: 175px) needs a few rounds.
         var cvs = el.querySelectorAll(".jsavcanvas");
-        for (var c = 0; c < cvs.length; c++) capCanvas(cvs[c]);
+        for (var c = 0; c < cvs.length; c++) { capCanvas(cvs[c]); roomOnLeft(cvs[c]); }
         for (var round = 0; round < 4; round++) {
           var more = 0;
           for (c = 0; c < cvs.length; c++) more = Math.max(more, overflowOf(cvs[c]));
@@ -393,6 +393,27 @@
       if (r.width) more = Math.max(more, r.right - right);
     }
     return more;
+  }
+
+  /**
+   * Some slideshows put their tree partly left of the canvas (6.7 expression
+   * tree: left -21.5px), so the leftmost node was cut off. Move the canvas
+   * right by that much (measured at zoom 1, while fitting; it only grows).
+   */
+  function roomOnLeft(cv) {
+    var left = cv.getBoundingClientRect().left, need = 0;
+    for (var k = cv.firstElementChild; k; k = k.nextElementSibling) {
+      if (k.nodeName.toLowerCase() === "svg") continue;
+      var r = k.getBoundingClientRect();
+      if (r.width) need = Math.max(need, left - r.left);
+    }
+    // The tree's place relative to the canvas does not change when the canvas
+    // moves, so this is the whole shift, not an addition to the last one.
+    var shift = Math.ceil(need + 8);
+    if (need <= 1 || shift <= (parseFloat(cv.style.marginLeft) || 0)) return;
+    // Move the whole canvas (pointers and labels with it) and let the tree show.
+    cv.style.marginLeft = shift + "px";
+    cv.style.overflow = "visible";
   }
 
   /**
