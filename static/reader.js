@@ -250,8 +250,33 @@
    *   and scaled with a CSS transform (Safari does not zoom iframe contents).
    * - slideshows/visualisations: laid out at the width, then CSS zoom.
    */
+  /**
+   * A zoomed slideshow (CSS zoom) makes jQuery's .offset()/.position() return zoomed
+   * pixels, but JSAV writes them back as CSS left/top, which are not zoomed.
+   * Every animation step then moved the nodes further off (a tree in 8.3
+   * ended thousands of pixels away from its edges). Undo the zoom here.
+   */
+  function patchPosition() {
+    var $ = window.jQuery;
+    if (!$ || !$.fn || !$.fn.offset || $.fn.offset.rd) return;
+    // Only .offset(): jQuery's .position() is built on it, and JSAV places
+    // pointers ("rt") by the difference of two offsets.
+    ["offset"].forEach(function (name) {
+      var orig = $.fn[name];
+      $.fn[name] = function () {
+        var res = orig.apply(this, arguments), el = this[0];
+        if (arguments.length || !res || !el || !el.closest) return res;   // a setter, or nothing
+        var box = el.closest(".rd-fit");
+        var z = box && parseFloat(box.style.zoom);
+        return z && z !== 1 ? { top: res.top / z, left: res.left / z } : res;
+      };
+    });
+    $.fn.offset.rd = true;
+  }
+
   function fitBoxes() {
     if (!document.body) return;
+    patchPosition();
     var s = state.scale;
     var nodes = document.body.querySelectorAll(FIT_SEL);
     for (var i = 0; i < nodes.length; i++) {
@@ -332,6 +357,9 @@
         el.style.zoom = "1";
         el.style.width = w2 + "px";
         var nat2 = Math.max(w2, el.scrollWidth);
+        // Wider content than the column (a tree in 8.3 on iPhone): lay the box
+        // out at that width, so the zoom below shows all of it, not a cut-off part.
+        if (nat2 > w2) el.style.width = nat2 + "px";
         // The JSAV canvas scrolls by itself, so a wide code listing in it (fixed
         // 528px) is not in scrollWidth: make room for it, then zoom to fit.
         // Code that is centred and then shifted (left: 175px) needs a few rounds.
@@ -344,7 +372,10 @@
           nat2 = Math.max(nat2, el.offsetWidth) + 2 * more;  // centred content moves half as far
           el.style.width = nat2 + "px";
         }
-        el.style.zoom = String(Math.floor(Math.min(s, avail2 / nat2) * 1000) / 1000);
+        // On a phone in portrait, smaller than 62% is unreadable: stop there and
+        // let the box scroll sideways inside its full-width wrapper instead.
+        var minZ = innerWidth < 600 ? 0.62 : 0;
+        el.style.zoom = String(Math.floor(Math.max(minZ, Math.min(s, avail2 / nat2)) * 1000) / 1000);
       }
     }
   }

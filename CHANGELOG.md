@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+- Fixed: zoomed slideshows (always on iPhone, sometimes on iPad) drew trees further and further off with every step, until the nodes were far from their lines and pointers such as "rt" pointed at nothing (8.3 general tree and others). JSAV read zoomed positions and wrote them back unzoomed.
+- Fixed: the letters in array cells in slideshows (8.3 "R A C ) D ...") sat at the left edge and were cut off. They are centred again, as in OpenDSA.
+- Fixed: on iPhone a slideshow wider than the screen showed only its left part. It now fits, and slideshows with code beside the picture (4.13) stop at 62% zoom and scroll sideways in their own box instead of shrinking to an unreadable size.
 - Fixed: on iPad and iPhone some slideshows (4.13 linked queues and others with code beside the picture) were zoomed out to a speck, with text and boxes on top of each other. Safari reported room the code box did not use, so the box kept growing.
 - New: read aloud with a natural male voice (Michael, US). The audio is made beforehand on a computer with the Kokoro speech model and stored on the server, so it sounds the same on every device. For now it covers the blocks left in "Före tentan": 10.1–10.10 hashing, 13.1–13.5 graphs and the core sorts in chapter 11. Elsewhere, and if a clip is missing, the device's own voices read as before; they are still in the voice list.
 - Fixed: in dark mode a code box with language tabs (such as 4.13) could turn yellow for good, when the page loaded slowly.
