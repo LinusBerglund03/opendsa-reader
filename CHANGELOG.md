@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Fixed: on iPad and iPhone some slideshows (4.13 linked queues and others with code beside the picture) were zoomed out to a speck, with text and boxes on top of each other. Safari reported room the code box did not use, so the box kept growing.
 - New: read aloud with a natural male voice (Michael, US). The audio is made beforehand on a computer with the Kokoro speech model and stored on the server, so it sounds the same on every device. For now it covers the blocks left in "Före tentan": 10.1–10.10 hashing, 13.1–13.5 graphs and the core sorts in chapter 11. Elsewhere, and if a clip is missing, the device's own voices read as before; they are still in the voice list.
 - Fixed: in dark mode a code box with language tabs (such as 4.13) could turn yellow for good, when the page loaded slowly.
 - New: read aloud. The speaker button in the toolbar reads the page in English, sentence by sentence, from the first sentence on screen. The sentence being read is marked and kept in view; tap a sentence to read from there. Pause, previous/next sentence, speed (0,8–1,5×) and a choice of voice; the best natural English voice on the device is picked first. Code, exercises, slideshows, tables and the Swedish summary are skipped; simple formulas are read in words.

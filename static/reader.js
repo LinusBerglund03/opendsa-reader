@@ -339,7 +339,7 @@
         for (var c = 0; c < cvs.length; c++) capCanvas(cvs[c]);
         for (var round = 0; round < 4; round++) {
           var more = 0;
-          for (c = 0; c < cvs.length; c++) more = Math.max(more, cvs[c].scrollWidth - cvs[c].clientWidth);
+          for (c = 0; c < cvs.length; c++) more = Math.max(more, overflowOf(cvs[c]));
           if (more <= 1) break;
           nat2 = Math.max(nat2, el.offsetWidth) + 2 * more;  // centred content moves half as far
           el.style.width = nat2 + "px";
@@ -347,6 +347,21 @@
         el.style.zoom = String(Math.floor(Math.min(s, avail2 / nat2) * 1000) / 1000);
       }
     }
+  }
+
+  /**
+   * How far what is drawn in a canvas sticks out past its right edge. Not
+   * scrollWidth: WebKit counts a shifted code box (left: 150px) as overflow
+   * even where it fits, so the box kept widening and was zoomed to a speck.
+   */
+  function overflowOf(cv) {
+    var right = cv.getBoundingClientRect().right, more = 0;
+    for (var k = cv.firstElementChild; k; k = k.nextElementSibling) {
+      if (k.nodeName.toLowerCase() === "svg") continue;
+      var r = k.getBoundingClientRect();
+      if (r.width) more = Math.max(more, r.right - right);
+    }
+    return more;
   }
 
   /**
